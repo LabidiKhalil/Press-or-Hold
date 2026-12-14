@@ -221,3 +221,13 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+# project data and build outputs (never committed)
+data/
+artifacts/
+
+# private working files (local only)
+CLAUDE.md
+PLAN.md
+review_notes.md
