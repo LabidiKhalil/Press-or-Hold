@@ -1,0 +1,63 @@
+# Press or Hold — all project settings in one place.
+# Change values here, not in the code.
+
+data:
+  # Where the SkillCorner open data lives. If the folder has no data yet,
+  # the build downloads it from GitHub into this folder.
+  dir: data/opendata
+  source_url: https://raw.githubusercontent.com/SkillCorner/opendata/master/data
+
+pitch:
+  length: 105.0
+  width: 68.0
+
+frames_per_second: 10
+
+# Possessions that start from a set piece are not pressing decisions.
+excluded_start_types:
+  - throw_in_reception
+  - throw_in_interception
+  - free_kick_reception
+  - free_kick_interception
+  - goal_kick_reception
+  - goal_kick_interception
+  - corner_reception
+  - corner_interception
+  - unknown
+
+treatment:
+  # "pressed" = at least one on-ball engagement linked to the possession.
+  # Alternative definitions, used for robustness checks:
+  within_seconds: 2.0          # pressed_within_2s: engagement starts within this time
+  excluded_subtype: other      # pressed_excl_other: ignores this engagement subtype
+
+outcomes:
+  regain_seconds: 5.0          # defending team wins the ball back within this time
+  shot_seconds: 15.0           # attacking team shoots within this time
+  forced_backward_end_types: [possession_loss, clearance]
+
+# Carrier position -> role group
+roles:
+  GK: [GK]
+  CB: [CB, LCB, RCB]
+  FB: [LB, RB, LWB, RWB]
+  DM: [DM, LDM, RDM]
+  MF: [LM, RM, AM]
+  W: [LW, RW]
+  FW: [CF, LF, RF]
+
+# Features known at the moment of reception (decision time).
+features:
+  numeric: [x, y, pass_distance_received, n_defenders_goal_side, last_line_height, minute]
+  categorical: [third, channel, start_type, received_from, high_pass, role,
+                defending_phase, organised_defense, game_state]
+
+# Columns that ARE the press. They must never be model features (leakage).
+banned_feature_prefixes:
+  - overall_pressure
+  - time_to_impact
+  - space_constraint
+  - reception_difficulty
+  - passing_option_ease
+
+seed: 42
