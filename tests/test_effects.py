@@ -15,10 +15,10 @@ S = {**load_settings(), "goals": {"regain_5s": 1, "shot_15s": -1}}
 def _scores(n=400):
     rng = np.random.default_rng(0)
     return pd.DataFrame({
-        "match_id": rng.integers(10, size=n), "third": "middle_third",
-        "received_from": "backward", "channel": "center", "role": "CB", "start_type": "pass_reception",
-        "last_line_height": rng.uniform(10, 60, n), "pressed": rng.random(n) < 0.7,
-        "first_presser_id": 1.0, "trk_nearest_def_id": 2.0, "kept": True,
+        "match_id": rng.integers(10, size=n), "third_dt": "middle_third",
+        "received_from": "backward", "channel_dt": "center", "role": "CB", "start_type": "pass_reception",
+        "trk_last_line_height": rng.uniform(10, 60, n), "treated": rng.random(n) < 0.7,
+        "trk_nearest_def_id": rng.choice([1.0, 2.0], n), "kept": True,
         "regain_5s": rng.random(n) < 0.2, "shot_15s": rng.random(n) < 0.1,
         "psi_regain_5s": rng.normal(0.1, 1, n), "psi_shot_15s": rng.normal(0.05, 1, n),
     })
@@ -40,4 +40,12 @@ def test_line_bands_and_responsible_player():
              if m["level"] == "trigger_x_line" and m["trigger"] == "back_pass"}
     assert set(bands) == {"low", "mid", "high"} and sum(bands.values()) == len(s)
     who = responsible_player(s)
-    assert (who[s["pressed"]] == 1).all() and (who[~s["pressed"]] == 2).all()
+    assert who.equals(s["trk_nearest_def_id"])          # one rule for both arms
+
+
+def test_missing_outcome_rows_do_not_count_towards_the_minimum():
+    s = _scores()
+    s.loc[s.index[:100], "psi_shot_15s"] = float("nan")
+    effects, _ = compute_effects(s, S, {}, overall_only=True)
+    n = effects.set_index("goal")[["n_pressed", "n_held"]].sum(axis=1)
+    assert n["regain_5s"] == 400 and n["shot_15s"] == 300

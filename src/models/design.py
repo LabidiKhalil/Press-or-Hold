@@ -1,7 +1,8 @@
-"""Shared model ingredients: which columns go in, match folds, the two model types.
+"""Shared model ingredients: which rows and columns go in, match folds, the two model types.
 
-Input: the possession table and the settings.
-Output: the feature matrix X, a fold number per row, and unfitted models.
+Input: the possession table and the settings (feature registry in configs/features.yaml).
+Output: the analysis rows for a treatment definition, the feature matrix X,
+a fold number per row, and unfitted models.
 """
 
 import numpy as np
@@ -16,19 +17,40 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
 from src.features.table import check_no_banned
 
-
-def feature_list(table: pd.DataFrame, settings: dict, tracking: bool) -> list[str]:
-    """Model inputs. Tracking columns only when asked for AND present in the table."""
-    f = settings["features"]
-    cols = f["numeric"] + f["categorical"] + f["team"]
-    if tracking:
-        cols += [c for c in f["tracking"] if c in table.columns]
-    return cols
+GROUPS = ("events", "tracking", "shape")
 
 
-def make_X(table: pd.DataFrame, settings: dict, tracking: bool) -> pd.DataFrame:
-    cols = feature_list(table, settings, tracking)
-    check_no_banned(cols, settings)  # last gate before a model sees the data
+def analysis_rows(table: pd.DataFrame, settings: dict, definition: str = "main",
+                  late_as_held: bool = False) -> pd.DataFrame:
+    """Rows compared under one treatment definition, with a yes/no column `treated`.
+
+    'already' (press began before the decision) and 'late' (after the window) are left out,
+    unless late_as_held. Rows without a decision-time tracking frame are left out too.
+    """
+    status = table[f"status_{definition}"].replace({"late": "held"} if late_as_held else {})
+    rows = table[status.isin(["pressed", "held"])].assign(treated=status.eq("pressed"))
+    if settings["treatment"]["definitions"][definition].get("earlier"):
+        early = [c for c in rows.columns if c.endswith("_early")]
+        rows = rows.assign(**{c[: -len("_early")]: rows[c] for c in early})  # features 1 s earlier
+    return rows[rows["trk_x"].notna()].reset_index(drop=True)
+
+
+def feature_list(settings: dict, groups=GROUPS, drop=()) -> list[str]:
+    return [c for g in groups for c in settings["features"]["inputs"][g] if c not in drop]
+
+
+def check_timing(columns, settings: dict) -> None:
+    """Raise if a model input is not in the registry or is measured after the decision time."""
+    reg, allowed = settings["features"]["registry"], settings["features"]["allowed_measured_at"]
+    late = [c for c in columns if reg.get(c, {}).get("measured_at") not in allowed]
+    if late:
+        raise ValueError(f"Inputs measured after the decision time (or not registered): {late}")
+
+
+def make_X(table: pd.DataFrame, settings: dict, groups=GROUPS, drop=()) -> pd.DataFrame:
+    cols = feature_list(settings, groups, drop)
+    check_no_banned(cols, settings)  # last gates before a model sees the data
+    check_timing(cols, settings)
     return table[cols]
 
 
@@ -42,7 +64,8 @@ def make_folds(table: pd.DataFrame, k: int) -> np.ndarray:
 
 def make_model(X: pd.DataFrame, settings: dict, kind: str, binary: bool):
     """kind = 'baseline' (logistic / ridge) or 'boosting' (histogram gradient boosting)."""
-    cat = [c for c in X.columns if c in settings["features"]["categorical"] + settings["features"]["team"]]
+    reg = settings["features"]["registry"]
+    cat = [c for c in X.columns if reg[c]["type"] == "categorical"]
     num = [c for c in X.columns if c not in cat]
     prep = ColumnTransformer([
         ("num", make_pipeline(SimpleImputer(strategy="median", add_indicator=True), StandardScaler()), num),
@@ -51,7 +74,7 @@ def make_model(X: pd.DataFrame, settings: dict, kind: str, binary: bool):
     if kind == "baseline":
         model = LogisticRegression(max_iter=3000) if binary else Ridge()
     else:
-        # Shallow, slow-learning trees: 18k rows from only 20 matches overfit easily.
+        # Shallow, slow-learning trees: 17k rows from only 20 matches overfit easily.
         cls = HistGradientBoostingClassifier if binary else HistGradientBoostingRegressor
         model = cls(**settings["models"]["boosting"], early_stopping=False, random_state=settings["seed"])
     return make_pipeline(prep, model)

@@ -1,6 +1,6 @@
 """Effects per situation: average the AIPW values in each cell, with 95% ranges.
 
-Input: the scores table from aipw.run_aipw and the settings.
+Input: the scores table from aipw.run_aipw (has `treated`, `kept`, psi_<goal>) and the settings.
 Output: `effects` (one row per cell x goal) and `boot` (one row per cell x bootstrap draw).
 The ranges resample whole MATCHES, because possessions in one match are not independent.
 """
@@ -12,19 +12,19 @@ import pandas as pd
 
 
 def responsible_player(s: pd.DataFrame) -> pd.Series:
-    """Pressed: the first presser. Held: the nearest defender before the reception."""
-    held = s["trk_nearest_def_id"] if "trk_nearest_def_id" in s else np.nan
-    return s["first_presser_id"].where(s["pressed"], held)
+    """One rule for both arms: the nearest defender at the decision time.
+    (Round 1 used the first presser for pressed cases, which picked the two arms differently.)"""
+    return s["trk_nearest_def_id"]
 
 
 def cell_masks(s: pd.DataFrame, settings: dict, names: dict) -> list[tuple[dict, np.ndarray]]:
     """List of (cell description, row mask)."""
     low, high = settings["effects"]["line_bands"]
-    h = s["last_line_height"]
+    h = s["trk_last_line_height"]                  # at the decision time
     bands = {"low": h < low, "mid": (h >= low) & (h <= high), "high": h > high}
     triggers = {name: s[col].isin(vals) for name, rule in settings["effects"]["triggers"].items()
                 for col, vals in rule.items()}
-    thirds = {t: s["third"] == t for t in sorted(s["third"].dropna().unique())}
+    thirds = {t: s["third_dt"] == t for t in sorted(s["third_dt"].dropna().unique())}
     cells = [({"level": "overall"}, np.ones(len(s), bool))]
     cells += [({"level": "third", "third": t}, m) for t, m in thirds.items()]
     cells += [({"level": "trigger", "trigger": g}, m) for g, m in triggers.items()]
@@ -38,8 +38,9 @@ def cell_masks(s: pd.DataFrame, settings: dict, names: dict) -> list[tuple[dict,
     return [(meta, np.asarray(m, dtype=bool)) for meta, m in cells]
 
 
-def compute_effects(s: pd.DataFrame, settings: dict, names: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
-    goals = list(settings["goals"])
+def compute_effects(s: pd.DataFrame, settings: dict, names: dict,
+                    overall_only: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
+    goals = [g for g in settings["goals"] if f"psi_{g}" in s]   # the goals that were fitted
     psi = s[[f"psi_{g}" for g in goals]].to_numpy(dtype=float)
     seen = ~np.isnan(psi)
     matches, match_no = np.unique(s["match_id"].to_numpy(), return_inverse=True)
@@ -47,9 +48,10 @@ def compute_effects(s: pd.DataFrame, settings: dict, names: dict) -> tuple[pd.Da
     # W[b, m] = how many times match m is drawn in bootstrap sample b (same draws for all cells).
     W = np.random.default_rng(settings["seed"]).multinomial(M, np.full(M, 1 / M), size=n_boot)
     sd = s[goals].astype(float).std().to_numpy()
-    pressed, kept = s["pressed"].to_numpy(bool), s["kept"].to_numpy(bool)
+    pressed, kept = s["treated"].to_numpy(bool), s["kept"].to_numpy(bool)
     rows, draws = [], []
-    for meta, mask in cell_masks(s, settings, names):
+    cells = [({"level": "overall"}, np.ones(len(s), bool))] if overall_only else cell_masks(s, settings, names)
+    for meta, mask in cells:
         if not (mask & kept).any():
             continue
         total, count = np.zeros((M, len(goals))), np.zeros((M, len(goals)))
@@ -69,6 +71,7 @@ def compute_effects(s: pd.DataFrame, settings: dict, names: dict) -> tuple[pd.Da
                          "sign": sign, "sd": sd[i], "benefit": sign * effect[i],
                          "benefit_lo": min(sign * lo[i], sign * hi[i]),
                          "benefit_hi": max(sign * lo[i], sign * hi[i]),
-                         "n_pressed": int((mask & kept & pressed).sum()),
-                         "n_held": int((mask & kept & ~pressed).sum())})
+                         # rows with this outcome missing do not count towards the minimum
+                         "n_pressed": int((mask & kept & pressed & seen[:, i]).sum()),
+                         "n_held": int((mask & kept & ~pressed & seen[:, i]).sum())})
     return pd.DataFrame(rows), pd.concat(draws, ignore_index=True)

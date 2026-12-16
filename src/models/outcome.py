@@ -1,6 +1,6 @@
 """T-learner: what happens if pressed, and what happens if held (two separate models).
 
-Input: features X, one outcome y, treatment T, match ids, fold numbers.
+Input: features X, one outcome y, treatment T, fold numbers.
 Output: for EVERY row, out-of-fold predictions mu1 (if pressed) and mu0 (if held),
 and the error compared with just guessing the average.
 """
@@ -11,7 +11,7 @@ from src.models.design import make_model
 from src.models.propensity import fit_predict_proba
 
 
-def t_learner(X, y, T, match_id, folds, settings: dict, kind: str) -> tuple[np.ndarray, np.ndarray]:
+def t_learner(X, y, T, folds, settings: dict, kind: str) -> tuple[np.ndarray, np.ndarray]:
     seen = ~np.isnan(y)                      # some outcomes are missing for some rows
     binary = set(np.unique(y[seen])) <= {0.0, 1.0}
     mu = {1: np.empty(len(X)), 0: np.empty(len(X))}
@@ -19,8 +19,10 @@ def t_learner(X, y, T, match_id, folds, settings: dict, kind: str) -> tuple[np.n
         te = folds == k
         for arm in (1, 0):
             tr = (folds != k) & seen & (T == arm)
-            if binary:
-                mu[arm][te] = fit_predict_proba(X[tr], y[tr], match_id[tr], X[te], settings, kind)
+            if binary and len(np.unique(y[tr])) == 1:   # e.g. direct_win is never true when held
+                mu[arm][te] = y[tr][0]
+            elif binary:
+                mu[arm][te] = fit_predict_proba(X[tr], y[tr], X[te], settings, kind)
             else:
                 mu[arm][te] = make_model(X, settings, kind, binary=False).fit(X[tr], y[tr]).predict(X[te])
     return mu[1], mu[0]

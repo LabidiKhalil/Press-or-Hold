@@ -21,9 +21,10 @@ def _clean(ax):
 
 
 def overlap_figure(scores: pd.DataFrame, trim, path) -> None:
+    """Recalibrated press probability for pressed and held cases."""
     fig, ax = plt.subplots(figsize=(8, 4.2))
     bins = np.linspace(0, 1, 41)
-    for mask, color, name in [(scores["pressed"], BLUE, "Pressed"), (~scores["pressed"], ORANGE, "Held")]:
+    for mask, color, name in [(scores["treated"], BLUE, "Pressed"), (~scores["treated"], ORANGE, "Held")]:
         ax.hist(scores.loc[mask, "propensity"], bins=bins, histtype="step", linewidth=2, color=color, label=name)
     for limit in trim:
         ax.axvline(limit, color=INK, linestyle="--", linewidth=1)
@@ -38,7 +39,7 @@ def overlap_figure(scores: pd.DataFrame, trim, path) -> None:
 
 def effects_figure(effects: pd.DataFrame, path) -> None:
     panels = [("regain_5s", "Ball won back within 5 s (higher = good)"),
-              ("shot_15s", "Shot conceded within 15 s (higher = bad)")]
+              ("ladder_advanced", "Attack advanced 10 m or shot in 15 s (higher = bad)")]
     d = effects[effects["level"] == "trigger"]
     fig, axes = plt.subplots(1, 2, figsize=(10, 4.2), sharey=True)
     for ax, (goal, title) in zip(axes, panels):
