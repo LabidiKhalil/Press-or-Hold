@@ -55,6 +55,8 @@ before it; the list and the time of each input live in `configs/features.yaml` a
 otherwise. Location (`trk_x`, `trk_y`, `third_dt`, `channel_dt`) and rest defence
 (`trk_def_goal_side`, `trk_last_line_height`, ...) come from tracking at that frame;
 the same columns with `_early` are 1 s earlier (sensitivity run).
+`decision_fallback` is True when no previous possession ended within 3 s, so the decision time
+is set 0.5 s before the reception (about 15% of rows; a sensitivity run leaves them out).
 The event columns `x`, `y`, `third`, `channel`, `n_defenders_goal_side`, `last_line_height`,
 `pass_distance_received` are measured at reception and are kept for description only.
 
@@ -69,7 +71,7 @@ The event columns `x`, `y`, `third`, `channel`, `n_defenders_goal_side`, `last_l
 | `first_engagement_subtype` | pressure, pressing, recovery_press, counter_press, other (empty if held) |
 | `first_presser_id` | Player id of the first defender who engaged (empty if held) |
 | `first_engagement_frame` | Frame the first engagement STARTS (empty if none) |
-| `status_<definition>` | **Treatment used by the models.** `already` (a press began before the decision time: left out), `pressed` (began between the decision time and reception + window), `late` (began after the window: left out, or held in a sensitivity run), `held`. Definitions in `configs/settings.yaml`: main (1.0 s), window_0.5s, window_2.0s, decision_1s_earlier, excl_other. Never uses the engagement result or the outcome |
+| `status_<definition>` | **Treatment used by the models.** `already` (a press began before the decision time: left out), `pressed` (began between the decision time and reception + window), `late` (began after the window), `held`. Since round 3, `late` counts as **held** in every definition (held = no press by reception + window); dropping late rows is a sensitivity run. Definitions in `configs/settings.yaml`: main (1.0 s), window_0.5s, window_2.0s, decision_1s_earlier, excl_other. Never uses the engagement result or the outcome |
 
 `pressed` (any engagement) is the round-1 definition, kept for description only.
 

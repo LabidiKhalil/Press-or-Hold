@@ -37,6 +37,10 @@ treatment:
   # started only after the window = "late". Both are left out of the main run.
   # The engagement's result and the possession's outcome are never used here.
   # The five definitions below feed the robustness rule (a goal must agree in 4 of 5).
+  # Changed after seeing round-2 results (approved by Khalil): a press starting after the
+  # window counts as HELD, so held = no press by reception + window (a fixed point in time).
+  # Dropping late rows favoured short possessions. "late dropped" is a separate sensitivity.
+  late_as_held: true
   definitions:
     main: {window_seconds: 1.0}
     window_0.5s: {window_seconds: 0.5}

@@ -18,7 +18,7 @@ import pandas as pd  # noqa: E402
 from src.config import load_settings, resolve  # noqa: E402
 from src.models.aipw import run_aipw  # noqa: E402
 from src.models.checks import (ate_with_range, calibration_rule, leave_one_match_out, loss_rates,  # noqa: E402
-                               placebo, robustness)
+                               placebo, placebo_verdict, robustness)
 from src.models.design import GROUPS, analysis_rows  # noqa: E402
 from src.models.turnover import turnover_test  # noqa: E402
 
@@ -37,7 +37,9 @@ def main() -> int:
     rows = analysis_rows(table, S)
     main_ate = ate_with_range(scores, S)
     robust, by_def = robustness(table, S, scores)
-    extra = {"late_as_held": run_aipw(analysis_rows(table, S, late_as_held=True), S),
+    no_fallback = rows[~rows["decision_fallback"].astype(bool)].reset_index(drop=True)
+    extra = {"late_excluded": run_aipw(analysis_rows(table, S, late_as_held=False), S),
+             "no_fallback_rows": run_aipw(no_fallback, S),
              "trim_0.10": run_aipw(rows, S, trim=[0.10, 0.90])}
     ablation = {f"without_{g}": ate_with_range(run_aipw(rows, S, groups=[x for x in GROUPS if x != g]), S)
                 for g in GROUPS}
@@ -47,7 +49,8 @@ def main() -> int:
         "calibration": calibration_rule(scores, S["checks"]["calibration"]),
         "overall": main_ate, "robustness": robust,
         "sensitivity": {k: ate_with_range(v, S) for k, v in extra.items()}, "ablation": ablation,
-        "placebo": placebo(rows, S, main_ate), "loss_rates": loss_rates(table),
+        "placebo": (pb := placebo(rows, S, main_ate)),
+        "placebo_verdict": placebo_verdict(pb, S["checks"]["placebo"]), "loss_rates": loss_rates(table, S),
         "turnover": turnover_test(scores, by_def["excl_other"], S),
     }
     leave_one_match_out(scores, list(main_ate)).to_csv(out / "loo.csv", index=False)
@@ -57,10 +60,17 @@ def main() -> int:
     show("Overall effect of a press that starts after the pass (main definition):", main_ate)
     print("\nHeadline goals (agree in 4 of 5 definitions):",
           [g for g, v in robust["goals"].items() if v["headline"]])
+    for name, ate in checks["sensitivity"].items():
+        r = ate["regain_5s"]
+        print(f"Sensitivity {name:16s} regain_5s {r['effect']:+.4f} [{r['lo']:+.4f}, {r['hi']:+.4f}]")
+    for g, v in checks["placebo"].items():
+        print(f"Placebo {g:22s} false-positive share {v['false_positive_share']:.2f}  "
+              f"(old rule, real outside all fakes: {v['old_rule_real_outside']})")
     print("Loss rates:", checks["loss_rates"])
     print(f"After-turnover verdict: {checks['turnover']['verdict']}")
     failed = [name for name, ok in [("calibration", checks["calibration"]["ok"])]
-              + [(f"placebo:{g}", v["ok"]) for g, v in checks["placebo"].items()] if not ok]
+              + [("placebo", checks["placebo_verdict"]["ok"])] if not ok]
+    print(f"Placebo pooled false-positive share: {checks['placebo_verdict']['pooled_false_positive_share']:.3f}")
     print("\nPASS RULES:", "all passed" if not failed else f"FAILED {failed}")
     return 1 if failed else 0
 

@@ -4,7 +4,8 @@ import numpy as np
 
 from src.config import load_settings
 from src.models.aipw import run_aipw
-from src.models.checks import calibration_rule, leave_one_match_out, placebo, robustness, shuffle_within_match
+from src.models.checks import (calibration_rule, leave_one_match_out, placebo, placebo_verdict, robustness,
+                               shuffle_within_match)
 from src.models.effects import compute_effects
 from src.models.turnover import turnover_test
 from src.visualization.figures import effects_figure, overlap_figure
@@ -21,7 +22,7 @@ def _table_and_settings(n=2000):
                  trk_last_line_height=30.0, trk_nearest_def_id=1.0, trk_def_near_ball_10m=np.arange(n) % 5,
                  **{f"status_{d}": status for d in BASE["treatment"]["definitions"]})
     S = make_settings(BASE)
-    S["checks"] = {**S["checks"], "placebo": {**S["checks"]["placebo"], "shuffles": 3}}
+    S["checks"] = {**S["checks"], "placebo": {**S["checks"]["placebo"], "shuffles": 10}}
     return t, S
 
 
@@ -30,8 +31,11 @@ def test_placebo_shuffle_keeps_match_totals_and_kills_the_effect():
     fake = shuffle_within_match(t, 1)
     assert fake.groupby("match_id")["treated"].sum().equals(t.groupby("match_id")["treated"].sum())
     real = {"regain_5s": {"effect": 0.10, "sd": 0.49}}
-    out = placebo(t, S, real)["regain_5s"]
-    assert abs(out["mean"]) < 0.05 and out["real_outside"]
+    per_goal = placebo(t, S, real)
+    assert placebo_verdict(per_goal, S["checks"]["placebo"])["pooled_false_positive_share"] <= 0.20  # 10 shuffles, 1 goal: noisy
+    assert not placebo_verdict({"a": {"false_positive_share": 0.3, "mean_ok": True}}, {"max_false_positive": 0.1})["ok"]
+    out = per_goal["regain_5s"]
+    assert abs(out["mean"]) < 0.05 and out["old_rule_real_outside"] and out["false_positive_share"] <= 0.20
 
 
 def test_robustness_rule_and_calibration_rule():

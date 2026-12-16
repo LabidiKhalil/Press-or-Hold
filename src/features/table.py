@@ -18,7 +18,7 @@ from src.features.outcomes import add_outcomes
 from src.features.tracking import FEATURES as TRACKING_COLUMNS
 
 ID_COLUMNS = ["match_id", "event_id", "period", "frame_start", "frame_end", "decision_frame",
-              "attacking_team_id", "defending_team_id", "player_id", "player_name"]
+              "decision_fallback", "attacking_team_id", "defending_team_id", "player_id", "player_name"]
 EVENT_COLUMNS = ["x", "y", "pass_distance_received", "n_defenders_goal_side", "last_line_height", "minute",
                  "third", "channel", "start_type", "received_from", "pass_range_received", "role",
                  "game_state", "defending_phase", "organised_defense"]
@@ -127,7 +127,8 @@ def build_possession_table(events: pd.DataFrame, matches: pd.DataFrame, settings
     """Return the analysis table (see docs/data_schema.md)."""
     poss = events[events["event_type"].eq("player_possession")]
     poss = add_outcomes(poss, settings)  # needs all possessions, incl. set pieces, to look ahead
-    poss["decision_frame"] = pd.concat([decision_frames(g, settings) for _, g in poss.groupby("match_id")])
+    clock = pd.concat([decision_frames(g, settings) for _, g in poss.groupby("match_id")])
+    poss[["decision_frame", "decision_fallback"]] = clock[["decision_frame", "decision_fallback"]]
     poss = poss[~poss["start_type"].isin(settings["excluded_start_types"])]
     eng = events[events["event_type"].eq("on_ball_engagement")].dropna(subset=["associated_player_possession_event_id"])
     eng = eng.assign(poss_event_id=eng["associated_player_possession_event_id"].astype(str))

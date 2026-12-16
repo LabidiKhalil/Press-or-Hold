@@ -6,7 +6,11 @@ calibration:
 placebo:
   shuffles: 20
   max_mean_sd: 0.02        # every goal: mean fake effect within this many outcome SDs of 0
-  real_outside_goals: [regain_5s]   # these goals: real effect must lie outside all 20 fake effects
+  # Changed after seeing round-2 results (approved): the old rule (real effect outside all
+  # fake ones) cannot pass on a true null. New rule: share of shuffles whose 95% range
+  # excludes 0 must be <= max_false_positive. The old rule is still printed, not enforced.
+  max_false_positive: 0.10   # POOLED over all goals (per-goal shares printed only)
+  old_rule_goals: [regain_5s]
 robustness:
   min_agree: 4             # of the 5 treatment definitions: same sign and range excludes 0
 turnover:

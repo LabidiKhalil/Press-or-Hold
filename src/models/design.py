@@ -21,12 +21,14 @@ GROUPS = ("events", "tracking", "shape")
 
 
 def analysis_rows(table: pd.DataFrame, settings: dict, definition: str = "main",
-                  late_as_held: bool = False) -> pd.DataFrame:
+                  late_as_held: bool | None = None) -> pd.DataFrame:
     """Rows compared under one treatment definition, with a yes/no column `treated`.
 
     'already' (press began before the decision) and 'late' (after the window) are left out,
-    unless late_as_held. Rows without a decision-time tracking frame are left out too.
+    unless late_as_held (default from settings: true, so held = no press by reception + window). Rows without a decision-time tracking frame are left out too.
     """
+    if late_as_held is None:
+        late_as_held = settings["treatment"]["late_as_held"]
     status = table[f"status_{definition}"].replace({"late": "held"} if late_as_held else {})
     rows = table[status.isin(["pressed", "held"])].assign(treated=status.eq("pressed"))
     if settings["treatment"]["definitions"][definition].get("earlier"):

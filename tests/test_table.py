@@ -117,7 +117,7 @@ def test_tackle_artefact_is_removed_by_the_window_rule():
     out = add_status(df, eng, SETTINGS)
     assert out["status_main"].tolist() == ["already", "late", "pressed"]
     table = out.assign(trk_x=0.0)
-    kept = analysis_rows(table, SETTINGS)
+    kept = analysis_rows(table, SETTINGS, late_as_held=False)
     assert kept["event_id"].tolist() == ["c"]                       # the two artefacts are gone
     assert analysis_rows(table, SETTINGS, late_as_held=True)["treated"].tolist() == [False, True]
 
@@ -159,4 +159,6 @@ def test_decision_frame_recent_and_fallback():
     from src.features.clock import decision_frames
     poss = pd.DataFrame({"frame_start": [0, 50, 200], "frame_end": [40, 100, 230]})
     # second: previous ended 1 s before -> its end; third: gap 10 s -> reception - 0.5 s
-    assert decision_frames(poss, SETTINGS).tolist() == [-5, 40, 195]
+    out = decision_frames(poss, SETTINGS)
+    assert out["decision_frame"].tolist() == [-5, 40, 195]
+    assert out["decision_fallback"].tolist() == [True, False, True]
