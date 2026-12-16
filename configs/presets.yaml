@@ -1,30 +1,35 @@
 # Coach philosophies: how much each goal matters. Chosen by judgement, NOT learned from data.
-# options_tight_end is left out: SkillCorner gives no value for 28% of held but 2% of pressed
-# cases, and the sign of its effect flips with how those are filled in.
-# Weights are relative (they are divided by their sum).
+# Weights are relative (divided by their sum). At call time only ROBUST goals keep their
+# weight (agree in 4 of 5 treatment definitions, scripts/run_checks.py); goals in
+# `never_weighted` (settings) are always 0: direct_win is true by definition of a press,
+# options_tight_end is missing far more for held cases, ladder_contained is ambiguous.
 Gegenpress:
   regain_5s: 4
-  loses_ball: 2
+  forced_loss_indirect: 2
   forced_back_or_long: 1
-  epv_delta: 1
+  ladder_advanced: 1
   shot_15s: 1
   dangerous_pass: 1
 Balanced:
   regain_5s: 1
-  loses_ball: 1
+  ladder_regain_5_15s: 1
+  forced_loss_indirect: 1
   forced_back_or_long: 1
   pushed_wide: 1
+  ladder_advanced: 1
   epv_delta: 1
   shot_15s: 1
   dangerous_pass: 1
 Compact:
   shot_15s: 3
   dangerous_pass: 3
+  ladder_advanced: 3
   epv_delta: 2
   pushed_wide: 1
   forced_back_or_long: 1
 Stop-the-build-up:
   forced_back_or_long: 3
   pushed_wide: 2
+  ladder_advanced: 2
   dangerous_pass: 1
   regain_5s: 1

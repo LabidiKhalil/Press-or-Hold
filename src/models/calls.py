@@ -1,7 +1,9 @@
 """Turns effects into coach calls: PRESS / HOLD / NO CLEAR EDGE / NOT ENOUGH EVIDENCE.
 
-Input: the saved `effects` and `effects_boot` tables, coach presets, call thresholds.
-Output: one row per preset x cell with a weighted score, its 95% range and a label.
+Input: the saved `effects` and `effects_boot` tables, coach presets, call thresholds,
+and the list of goals allowed to carry weight (robust "headline" goals only).
+Output: one row per preset x situation with a weighted score, its 95% range and a label.
+Player rows get no label (they describe players, they are not verdicts).
 No model is refitted here. The weights are the coach's values, not learned from data.
 """
 
@@ -14,6 +16,12 @@ from src.config import resolve
 
 def load_presets(path: str = "configs/presets.yaml") -> dict:
     return yaml.safe_load(resolve(path).read_text(encoding="utf-8"))
+
+
+def usable_presets(presets: dict, weighted_goals: list) -> dict:
+    """Keep only weights on goals allowed to count; drop presets left with nothing."""
+    kept = {p: {g: w for g, w in ws.items() if g in weighted_goals} for p, ws in presets.items()}
+    return {p: ws for p, ws in kept.items() if ws}
 
 
 def label(lo: float, hi: float, n_pressed: int, n_held: int, rules: dict) -> str:
@@ -32,23 +40,26 @@ def make_calls(effects: pd.DataFrame, boot: pd.DataFrame, presets: dict, rules: 
     It is computed inside every bootstrap draw, so the range keeps the fact that goals
     move together (adding up the separate ranges would be wrong).
     """
+    effects = effects[effects["level"] != "player"]
     goals = effects.drop_duplicates("goal").set_index("goal")
     scale = goals["sign"] / goals["sd"]              # sign: + is good for the defence
-    meta_cols = [c for c in ["cell", "level", "third", "trigger", "line_band", "player_id",
-                             "player_name", "n_pressed", "n_held"] if c in effects]
+    meta_cols = [c for c in ["cell", "level", "third", "trigger", "line_band"] if c in effects]
     meta = effects[meta_cols].drop_duplicates("cell").set_index("cell")
     rows = []
     for preset, weights in presets.items():
         w = pd.Series(weights, dtype=float)
         w = w / w.sum()
-        parts = boot[w.index] * (w * scale[w.index])
-        score = parts.sum(axis=1, min_count=len(w))  # a missing goal makes the draw missing
-        q = score.groupby(boot["cell"]).quantile([0.025, 0.975]).unstack()
+        sub = boot[boot["cell"].isin(meta.index)]
+        score = (sub[w.index] * (w * scale[w.index])).sum(axis=1, min_count=len(w))  # missing goal -> missing
+        q = score.groupby(sub["cell"]).quantile([0.025, 0.975]).unstack()
         point = effects[effects["goal"].isin(w.index)].copy()
         point["part"] = point["effect"] * point["goal"].map(w * scale[w.index])
-        point = point.groupby("cell")["part"].sum(min_count=len(w))
+        by_cell = point.groupby("cell")
+        points = by_cell["part"].sum(min_count=len(w))
+        n = by_cell[["n_pressed", "n_held"]].min()   # the weakest weighted goal sets the evidence
         for cell, m in meta.iterrows():
             lo, hi = q.loc[cell, 0.025], q.loc[cell, 0.975]
-            rows.append({"preset": preset, "cell": cell, **m.to_dict(), "score": point[cell],
-                         "lo": lo, "hi": hi, "label": label(lo, hi, m["n_pressed"], m["n_held"], rules)})
+            n_p, n_h = int(n.loc[cell, "n_pressed"]), int(n.loc[cell, "n_held"])
+            rows.append({"preset": preset, "cell": cell, **m.to_dict(), "score": points[cell], "lo": lo, "hi": hi,
+                         "n_pressed": n_p, "n_held": n_h, "label": label(lo, hi, n_p, n_h, rules)})
     return pd.DataFrame(rows)

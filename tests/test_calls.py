@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 
 from src.config import load_settings
-from src.models.calls import label, load_presets, make_calls
+from src.models.calls import label, load_presets, make_calls, usable_presets
 
 C = load_settings()["calls"]
 
@@ -40,3 +40,19 @@ def test_presets_only_use_known_goals():
     assert set(presets) == {"Gegenpress", "Balanced", "Compact", "Stop-the-build-up"}
     for weights in presets.values():
         assert set(weights) <= set(load_settings()["goals"])
+
+
+def test_weakest_goal_sets_the_evidence_and_players_get_no_label():
+    effects = pd.DataFrame({"cell": ["c", "c", "p", "p"], "level": ["third", "third", "player", "player"],
+                            "goal": ["regain_5s", "shot_15s"] * 2, "sign": [1, -1] * 2, "sd": [0.4, 0.25] * 2,
+                            "effect": [0.08, -0.05] * 2, "n_pressed": [100, 20] * 2, "n_held": 100})
+    boot = pd.DataFrame({"cell": ["c"] * 200 + ["p"] * 200, "b": list(range(200)) * 2,
+                         "regain_5s": 0.08, "shot_15s": -0.05})
+    out = make_calls(effects, boot, {"both": {"regain_5s": 1, "shot_15s": 1}}, C)
+    assert out["cell"].tolist() == ["c"]
+    assert out["n_pressed"].iloc[0] == 20 and out["label"].iloc[0] == "NOT ENOUGH EVIDENCE"
+
+
+def test_only_robust_goals_keep_weight():
+    presets = {"a": {"regain_5s": 2, "direct_win": 5}, "b": {"direct_win": 1}}
+    assert usable_presets(presets, ["regain_5s"]) == {"a": {"regain_5s": 2}}
