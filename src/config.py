@@ -2,7 +2,8 @@
 
 What it does: reads configs/settings.yaml into a plain dictionary.
 Input: optional path to a settings file.
-Output: dict with every setting (data location, windows, features, banned columns).
+Output: dict with every setting, plus settings['features'] (configs/features.yaml)
+and settings['checks'] (configs/checks.yaml).
 """
 
 from pathlib import Path
@@ -16,7 +17,10 @@ DEFAULT_SETTINGS = PROJECT_ROOT / "configs" / "settings.yaml"
 def load_settings(path: str | Path | None = None) -> dict:
     """Return the settings as a dict."""
     with open(path or DEFAULT_SETTINGS, encoding="utf-8") as f:
-        return yaml.safe_load(f)
+        settings = yaml.safe_load(f)
+    for key in ["features", "checks"]:  # the feature registry and the pass rules live in their own files
+        settings[key] = yaml.safe_load((PROJECT_ROOT / "configs" / f"{key}.yaml").read_text(encoding="utf-8"))
+    return settings
 
 
 def resolve(path: str | Path) -> Path:

@@ -11,8 +11,9 @@ import pytest
 
 from src.config import load_settings, resolve
 from src.features.outcomes import add_outcomes
-from src.features.table import (ID_COLUMNS, OUTCOME_COLUMNS, TREATMENT_COLUMNS,
-                               check_no_banned, feature_columns)
+from src.features.table import (EVENT_COLUMNS, ID_COLUMNS, OUTCOME_COLUMNS, TREATMENT_COLUMNS,
+                               add_status, check_no_banned, press_status)
+from src.models.design import analysis_rows, feature_list
 
 SETTINGS = load_settings()
 
@@ -22,7 +23,8 @@ def _poss(rows):
     return pd.DataFrame([
         {"match_id": 1, "period": 1, "team_id": t, "frame_start": f, "frame_end": f + 5, "end_type": e,
          "pass_direction": d, "possession_epv_delta_for": 0.0, "pass_range": None,
-         "channel_end": "center", "passing_option_ease_end": None, "player_targeted_dangerous": None}
+         "channel_end": "center", "passing_option_ease_end": None, "player_targeted_dangerous": None,
+         "game_interruption_after": None, "x_start": 0.0, "x_end": 0.0}
         for t, f, e, d in rows
     ])
 
@@ -73,15 +75,65 @@ def test_coach_goal_columns():
     assert out["dangerous_pass"].tolist() == [False, True]
 
 
-def test_high_pass_is_not_a_feature():
-    assert "high_pass" not in feature_columns(SETTINGS)
-    assert "pass_range_received" in feature_columns(SETTINGS)
+def test_regain_curve_stops_at_the_next_stoppage():
+    # A kicks it out at 2 s (throw-in for B); B restarts at 3 s: not a regain
+    df = _poss([("A", 0, "pass", "forward"), ("B", 30, "pass", "forward")])
+    df.loc[0, "game_interruption_after"] = "throw_in_against"
+    out = add_outcomes(df, SETTINGS)
+    assert not out.loc[0, ["regain_2s", "regain_5s", "regain_20s"]].any()
+    # same timing in open play: B wins it at 3 s -> regain within 5 s but not within 2 s
+    out = add_outcomes(_poss([("A", 0, "possession_loss", None), ("B", 30, "pass", "forward")]), SETTINGS)
+    assert out.loc[0, ["regain_5s", "regain_10s"]].all() and not out.loc[0, "regain_2s"]
+
+
+def test_ladder_states_are_exclusive():
+    # A keeps the ball and moves it 12 m forward within 15 s -> advanced
+    df = _poss([("A", 0, "pass", "forward"), ("A", 50, "pass", "forward"), ("B", 400, "pass", None)])
+    df["x_end"] = [3.0, 12.0, 0.0]
+    out = add_outcomes(df, SETTINGS)
+    assert out.loc[0, "ladder_advanced"] and not out.loc[0, "ladder_contained"]
+    # B wins it at 8 s -> regained 5-15 s
+    out = add_outcomes(_poss([("A", 0, "pass", "forward"), ("B", 80, "pass", None)]), SETTINGS)
+    assert out.loc[0, "ladder_regain_5_15s"]
+    states = ["regain_5s", "ladder_regain_5_15s", "ladder_contained", "ladder_advanced"]
+    assert (out[states].sum(axis=1) == 1).all()
+
+
+def test_press_status_uses_only_when_the_press_starts():
+    # decision at frame 100, reception at 110, window 1 s = 10 frames
+    assert press_status([], 100, 110, 10) == "held"
+    assert press_status([95], 100, 110, 10) == "already"
+    assert press_status([105, 300], 100, 110, 10) == "pressed"
+    assert press_status([125], 100, 110, 10) == "late"
+
+
+def test_tackle_artefact_is_removed_by_the_window_rule():
+    """A defender already tackling at the decision time, and one arriving long after the
+    reception, both win the ball. Neither may count as a 'press after the pass'."""
+    df = pd.DataFrame({"match_id": 1, "event_id": ["a", "b", "c"], "frame_start": [110, 210, 310],
+                       "decision_frame": [100, 200, 300]})
+    eng = pd.DataFrame({"match_id": 1, "poss_event_id": ["a", "b", "c"], "frame_start": [90, 260, 305],
+                        "event_subtype": "pressure", "end_type": "direct_regain"})
+    out = add_status(df, eng, SETTINGS)
+    assert out["status_main"].tolist() == ["already", "late", "pressed"]
+    table = out.assign(trk_x=0.0)
+    kept = analysis_rows(table, SETTINGS)
+    assert kept["event_id"].tolist() == ["c"]                       # the two artefacts are gone
+    assert analysis_rows(table, SETTINGS, late_as_held=True)["treated"].tolist() == [False, True]
+
+
+def test_reception_time_columns_are_not_inputs():
+    reg = SETTINGS["features"]["registry"]
+    for col in ["x", "y", "third", "channel", "n_defenders_goal_side", "last_line_height",
+                "pass_distance_received", "defending_phase", "organised_defense", "high_pass"]:
+        assert col not in feature_list(SETTINGS)
+        assert col == "high_pass" or reg[col]["measured_at"] in ("reception", "after")
 
 
 def test_banned_columns_are_rejected():
     with pytest.raises(ValueError):
         check_no_banned(["x", "overall_pressure_start"], SETTINGS)
-    check_no_banned(feature_columns(SETTINGS), SETTINGS)  # the configured features are clean
+    check_no_banned(feature_list(SETTINGS), SETTINGS)  # the configured inputs are clean
 
 
 TABLE = resolve("data/aggregates") / "possessions.parquet"
@@ -90,11 +142,14 @@ TABLE = resolve("data/aggregates") / "possessions.parquet"
 @pytest.mark.skipif(not TABLE.exists(), reason="run scripts/build_table.py first")
 def test_built_table_matches_schema():
     t = pd.read_parquet(TABLE)
-    expected = ID_COLUMNS + feature_columns(SETTINGS) + SETTINGS["features"]["phase_labels"] + TREATMENT_COLUMNS + OUTCOME_COLUMNS
-    if "trk_nearest_def_id" in t.columns:
-        expected += SETTINGS["features"]["tracking"] + ["trk_nearest_def_id"]
-    assert list(t.columns) == expected
+    status = [f"status_{d}" for d in SETTINGS["treatment"]["definitions"]]
+    assert list(t.columns)[:len(ID_COLUMNS) + len(EVENT_COLUMNS)] == ID_COLUMNS + EVENT_COLUMNS
+    assert set(TREATMENT_COLUMNS + status + OUTCOME_COLUMNS + feature_list(SETTINGS)) <= set(t.columns)
+    assert set(t["status_main"]) == {"already", "pressed", "late", "held"}
+    assert (t["decision_frame"] < t["frame_start"]).all()
     assert t["match_id"].nunique() == 20
     assert not t["start_type"].isin(SETTINGS["excluded_start_types"]).any()
     assert t["pressed"].dtype == bool
     assert (t["x"].abs() <= 60).all() and (t["y"].abs() <= 40).all()
+    ladder = ["regain_5s", "ladder_regain_5_15s", "ladder_contained", "ladder_advanced"]
+    assert (t[ladder].sum(axis=1) == 1).all()

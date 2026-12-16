@@ -13,6 +13,15 @@ pitch:
 
 frames_per_second: 10
 
+# One clock: decision time = when the ball left the previous player.
+clock:
+  max_lookback_seconds: 3.0    # use the previous possession's end if it is at most this long ago
+  fallback_seconds: 0.5        # otherwise: this long before the reception
+  early_seconds: 1.0           # sensitivity run: decision time moved this much earlier
+
+tracking:
+  near_metres: 10.0
+
 # Free kicks and corners are set plays, not pressing decisions.
 # Throw-ins and goal kicks stay in: teams use them as pressing triggers.
 excluded_start_types:
@@ -23,14 +32,24 @@ excluded_start_types:
   - unknown
 
 treatment:
-  # "pressed" = at least one on-ball engagement linked to the possession.
-  # Alternative definitions, used for robustness checks:
-  within_seconds: 2.0          # pressed_within_2s: engagement starts within this time
-  excluded_subtype: other      # pressed_excl_other: ignores this engagement subtype
+  # pressed = an on-ball engagement STARTS between the decision time and
+  # reception + window. Started before the decision time = "already pressing";
+  # started only after the window = "late". Both are left out of the main run.
+  # The engagement's result and the possession's outcome are never used here.
+  # The five definitions below feed the robustness rule (a goal must agree in 4 of 5).
+  definitions:
+    main: {window_seconds: 1.0}
+    window_0.5s: {window_seconds: 0.5}
+    window_2.0s: {window_seconds: 2.0}
+    decision_1s_earlier: {window_seconds: 1.0, earlier: true}
+    excl_other: {window_seconds: 1.0, exclude_subtype: other}
+  direct_results: [direct_regain, direct_disruption]   # the presser himself won or knocked the ball away
 
 outcomes:
-  regain_seconds: 5.0          # defending team wins the ball back within this time
-  shot_seconds: 15.0           # attacking team shoots within this time
+  regain_curve_seconds: [2, 5, 10, 15, 20]   # regain within this time, before the next stoppage
+  ladder_seconds: 15
+  advance_metres: 10.0         # "advanced" = the attack moved the ball this far forward (or shot)
+  shot_seconds: 15.0
   forced_backward_end_types: [possession_loss, clearance]
 
 # Carrier position -> role group
@@ -43,19 +62,7 @@ roles:
   W: [LW, RW]
   FW: [CF, LF, RF]
 
-# Features known at the moment of reception (decision time).
-features:
-  numeric: [x, y, pass_distance_received, n_defenders_goal_side, last_line_height, minute]
-  # Team identity: pressing habits and quality differ by team (used by models only).
-  team: [attacking_team_id, defending_team_id]
-  # From tracking, at the snapshot BEFORE the reception. Used only if the file exists.
-  tracking: [trk_nearest_def_dist, trk_def_within_10m, trk_att_within_10m, trk_def_goal_side,
-             trk_def_length, trk_def_width]
-  categorical: [third, channel, start_type, received_from, pass_range_received, role,
-                game_state]
-  # NOT model inputs: SkillCorner sets these from what happens AFTER the reception (leak).
-  # Kept in the table for description and for one comparison run.
-  phase_labels: [defending_phase, organised_defense]
+# Model inputs and when each is measured: configs/features.yaml
 
 # Columns that ARE the press. They must never be model features (leakage).
 banned_feature_prefixes:
@@ -67,22 +74,33 @@ banned_feature_prefixes:
 
 seed: 42
 
-tracking_file: data/aggregates/tracking_features.csv
+tracking_file: data/aggregates/tracking_features.csv   # required (all decision-time positions)
 
 # Coach goals. sign = +1 if MORE of the outcome is good for the defending team.
 goals:
+  regain_2s: 1
   regain_5s: 1
-  loses_ball: 1
+  regain_10s: 1
+  regain_15s: 1
+  regain_20s: 1
+  ladder_regain_5_15s: 1
+  ladder_contained: 1          # ambiguous for the defence (no regain, but no advance): shown only
+  ladder_advanced: -1
+  direct_win: 1                # the presser won the ball himself: true by definition of a press
+  forced_loss_indirect: 1
   forced_back_or_long: 1
   pushed_wide: 1
-  options_tight_end: 1
+  options_tight_end: 1         # missing far more often for held cases: shown only
   epv_delta: -1
   shot_15s: -1
   dangerous_pass: -1
 
+# Shown in every table but never weighted in a coach preset.
+never_weighted: [ladder_contained, direct_win, options_tight_end]
+headline_goal: regain_5s
+
 models:
   folds: 5                     # GroupKFold by match
-  inner_folds: 4               # match folds used to calibrate probabilities
   trim: [0.05, 0.95]           # drop rows with a press probability outside this range
   boosting: {max_depth: 3, learning_rate: 0.05, max_iter: 150, min_samples_leaf: 50, l2_regularization: 1.0}
 
@@ -92,7 +110,7 @@ effects:
   # Triggers can overlap (a wide back pass is both). name: {column: values}
   triggers:
     back_pass: {received_from: [backward]}
-    wide_reception: {channel: [wide_left, wide_right]}
+    wide_reception: {channel_dt: [wide_left, wide_right]}
     cb_on_ball: {role: [CB]}
     after_turnover: {start_type: [pass_interception, recovery]}
     throw_in: {start_type: [throw_in_reception, throw_in_interception]}

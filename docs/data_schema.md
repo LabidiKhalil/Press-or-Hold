@@ -45,6 +45,19 @@ Built by `scripts/build_table.py`. Current size: 17,977 rows (12,641 pressed, 5,
 space constraint, reception difficulty, passing-option ease). They describe the press itself,
 so a model would "learn" the treatment from them. A test enforces this.
 
+### Decision time and model inputs (round 2)
+
+**Estimand: the effect of a press that starts after the pass is released**, compared with
+holding shape, in comparable situations.
+`decision_frame` = the frame the ball leaves the passer (end of the previous possession if it
+ended within 3 s, otherwise 0.5 s before the reception). Every model input is measured at or
+before it; the list and the time of each input live in `configs/features.yaml` and a test fails
+otherwise. Location (`trk_x`, `trk_y`, `third_dt`, `channel_dt`) and rest defence
+(`trk_def_goal_side`, `trk_last_line_height`, ...) come from tracking at that frame;
+the same columns with `_early` are 1 s earlier (sensitivity run).
+The event columns `x`, `y`, `third`, `channel`, `n_defenders_goal_side`, `last_line_height`,
+`pass_distance_received` are measured at reception and are kept for description only.
+
 ### Treatment (pressed or held)
 
 | Column | Meaning |
@@ -55,12 +68,22 @@ so a model would "learn" the treatment from them. A test enforces this.
 | `n_engagements` | Number of engagements on this possession |
 | `first_engagement_subtype` | pressure, pressing, recovery_press, counter_press, other (empty if held) |
 | `first_presser_id` | Player id of the first defender who engaged (empty if held) |
+| `first_engagement_frame` | Frame the first engagement STARTS (empty if none) |
+| `status_<definition>` | **Treatment used by the models.** `already` (a press began before the decision time: left out), `pressed` (began between the decision time and reception + window), `late` (began after the window: left out, or held in a sensitivity run), `held`. Definitions in `configs/settings.yaml`: main (1.0 s), window_0.5s, window_2.0s, decision_1s_earlier, excl_other. Never uses the engagement result or the outcome |
+
+`pressed` (any engagement) is the round-1 definition, kept for description only.
 
 ### Outcomes (what happened next; measured the same way for pressed and held)
 
 | Column | Meaning |
 |---|---|
-| `regain_5s` | **Primary.** The defending team starts a possession within 5 s of the reception |
+| `regain_5s` | **Primary.** The defending team starts a possession within 5 s of the reception, before the next stoppage (round 2: a restart after the ball went out no longer counts) |
+| `regain_2s` ... `regain_20s` | Regain curve at 2, 5, 10, 15, 20 s, same rule |
+| `ladder_regain_5_15s` | Ladder at 15 s: regained between 5 and 15 s |
+| `ladder_contained` | Ladder: not regained, attack did not advance 10 m or shoot (shown only, weight 0) |
+| `ladder_advanced` | Ladder: not regained, and the attack advanced 10 m or shot. The four ladder states (with `regain_5s`) sum to 1 for every row |
+| `direct_win` | Pressed and the engagement result was a direct regain or direct disruption. True by definition of a press: shown, weight 0 |
+| `forced_loss_indirect` | Ball lost without a direct engagement result (weighted) |
 | `epv_delta` | **Primary.** Change in the attacking team's expected possession value over this possession (SkillCorner EPV). Lower = better for the defence |
 | `shot_15s` | **Secondary.** The attacking team took a shot (end of the shooting possession) within 15 s, before the defending team won the ball |
 | `forced_backward` | **Secondary.** The carrier passed backward, lost the ball or cleared it |

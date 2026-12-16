@@ -37,13 +37,15 @@ def main() -> None:
     table.to_parquet(out, index=False)
 
     print(f"Saved {out}")
-    print(f"Rows (open-play possessions): {len(table):,} from {table['match_id'].nunique()} matches")
-    print(f"Pressed: {table['pressed'].sum():,}   Held: {(~table['pressed']).sum():,}")
+    print(f"Rows (open-play possessions): {len(table):,} from {table['match_id'].nunique()} matches, "
+          f"{table['trk_x'].isna().sum()} without tracking at the decision time")
+    print(table.filter(like="status_").apply(lambda s: s.value_counts()).fillna(0).astype(int).T.to_string())
+    main = table[table["status_main"].isin(["pressed", "held"])]
     for name, rule in settings["effects"]["triggers"].items():
         (column, values), = rule.items()
-        t = table[table[column].isin(values)]
-        print(f"  {name:15s} rows={len(t):6,}  pressed={int(t['pressed'].sum()):6,}  held={int((~t['pressed']).sum()):6,}")
-    print(table.groupby("pressed")[["regain_5s", "shot_15s", "forced_backward", "epv_delta"]].mean().round(3))
+        t = main[main[column].isin(values)]
+        print(f"  {name:15s} rows={len(t):6,}  pressed={(t['status_main'] == 'pressed').sum():6,}  "
+              f"held={(t['status_main'] == 'held').sum():6,}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,47 @@
+# Feature registry: every column a model may see, where it comes from and WHEN it is measured.
+# Decision time = the frame the ball leaves the passer (src/features/clock.py).
+#   before_release : known before the pass (role, minute, score, teams)
+#   release        : measured at the decision time (tracking snapshot)
+#   pass_property  : describes the pass already in flight (a press cannot change it)
+#   reception / after : NOT allowed as model inputs. A test fails if one is used.
+allowed_measured_at: [before_release, release, pass_property]
+
+# Model inputs, by group (groups are switched off one at a time in the ablation).
+inputs:
+  events: [start_type, received_from, pass_range_received, role, minute, game_state,
+           attacking_team_id, defending_team_id]
+  tracking: [trk_x, trk_y, third_dt, channel_dt, trk_nearest_def_dist, trk_def_within_10m,
+             trk_att_within_10m, trk_def_goal_side, trk_last_line_height]
+  shape: [trk_def_length, trk_def_width]
+
+registry:
+  start_type:          {source: events, measured_at: pass_property, type: categorical}
+  received_from:       {source: events, measured_at: pass_property, type: categorical}
+  pass_range_received: {source: events, measured_at: pass_property, type: categorical}
+  role:                {source: match, measured_at: before_release, type: categorical}
+  minute:              {source: events, measured_at: before_release, type: numeric}
+  game_state:          {source: events, measured_at: before_release, type: categorical}
+  attacking_team_id:   {source: events, measured_at: before_release, type: categorical}
+  defending_team_id:   {source: events, measured_at: before_release, type: categorical}
+  trk_x:               {source: tracking, measured_at: release, type: numeric}
+  trk_y:               {source: tracking, measured_at: release, type: numeric}
+  third_dt:            {source: tracking, measured_at: release, type: categorical}
+  channel_dt:          {source: tracking, measured_at: release, type: categorical}
+  trk_nearest_def_dist: {source: tracking, measured_at: release, type: numeric}
+  trk_def_within_10m:  {source: tracking, measured_at: release, type: numeric}
+  trk_att_within_10m:  {source: tracking, measured_at: release, type: numeric}
+  trk_def_goal_side:   {source: tracking, measured_at: release, type: numeric}
+  trk_last_line_height: {source: tracking, measured_at: release, type: numeric}
+  trk_def_length:      {source: tracking, measured_at: release, type: numeric}
+  trk_def_width:       {source: tracking, measured_at: release, type: numeric}
+  trk_def_near_ball_10m: {source: tracking, measured_at: release, type: numeric}   # turnover split only
+  # Event columns measured AT RECEPTION that a press can change: kept in the table, never inputs.
+  x:                   {source: events, measured_at: reception, type: numeric}      # receiver can move while the ball travels -> trk_x
+  y:                   {source: events, measured_at: reception, type: numeric}      # -> trk_y
+  third:               {source: events, measured_at: reception, type: categorical}  # -> third_dt
+  channel:             {source: events, measured_at: reception, type: categorical}  # -> channel_dt
+  n_defenders_goal_side: {source: events, measured_at: reception, type: numeric}    # pressers move during the pass -> trk_def_goal_side
+  last_line_height:    {source: events, measured_at: reception, type: numeric}      # the line steps up during the pass -> trk_last_line_height
+  pass_distance_received: {source: events, measured_at: reception, type: numeric}   # exact reception point moves under pressure; band kept
+  defending_phase:     {source: events, measured_at: after, type: categorical}      # phase at the END of the possession (spec p.20)
+  organised_defense:   {source: events, measured_at: after, type: categorical}

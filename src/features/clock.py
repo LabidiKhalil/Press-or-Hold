@@ -1,0 +1,20 @@
+"""One clock for the whole study: the decision time of each possession.
+
+What it does: decision time = the frame when the ball left the previous player
+(the end of the previous possession), if that is recent; otherwise a fixed time
+before the reception. Every model feature is measured at or before this frame.
+Input: the player possessions of ONE match, and the settings.
+Output: the decision frame per possession (same index as the input).
+"""
+
+import numpy as np
+import pandas as pd
+
+
+def decision_frames(poss: pd.DataFrame, settings: dict) -> pd.Series:
+    fps, clock = settings["frames_per_second"], settings["clock"]
+    p = poss.sort_values("frame_start")
+    prev_end = p["frame_end"].shift(1)
+    recent = (p["frame_start"] - prev_end).between(0, clock["max_lookback_seconds"] * fps)
+    fallback = p["frame_start"] - clock["fallback_seconds"] * fps
+    return pd.Series(np.where(recent, prev_end, fallback).astype(int), index=p.index)
