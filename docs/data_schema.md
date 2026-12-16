@@ -6,8 +6,8 @@ All tables are built from the [SkillCorner open data](https://github.com/SkillCo
 ## `possessions.parquet`: the analysis table
 
 **One row = one opponent open-play possession, at the moment the player receives the ball.**
-Possessions that start from a set piece (throw-in, free kick, goal kick, corner) or with an unknown start are excluded.
-Built by `scripts/build_table.py`. Current size: 16,929 rows (12,006 pressed, 4,923 held). Three possessions without a location are dropped.
+Possessions that start from a free kick or corner, or with an unknown start, are excluded. Throw-ins and goal kicks are kept (they are pressing triggers).
+Built by `scripts/build_table.py`. Current size: 17,977 rows (12,641 pressed, 5,336 held). A few possessions without a location are dropped.
 
 "Attacking team" = the team with the ball. "Defending team" = the team deciding whether to press.
 
@@ -35,7 +35,7 @@ Built by `scripts/build_table.py`. Current size: 16,929 rows (12,006 pressed, 4,
 | `channel` | Wide left, half-space left, centre, half-space right, wide right |
 | `start_type` | How he got the ball: pass reception, interception, recovery, keep possession |
 | `received_from` | **Trigger:** direction of the pass he received (backward = back pass); `not_a_pass` otherwise |
-| `high_pass` | Whether the pass he received was in the air (`yes` / `no` / `not_a_pass`) |
+| `pass_range_received` | Length band of the pass he received: short / medium / long (`not_a_pass` if none). Replaces `high_pass`, which described the pass he played *after* the decision |
 | `role` | **Trigger:** carrier's role group (GK, CB, FB, DM, MF, W, FW) |
 | `defending_phase` | The defending team's phase: high / medium / low block, transition, chaotic… |
 | `organised_defense` | Whether the defending team was organised (`yes` / `no` / `unknown`) |
@@ -63,6 +63,34 @@ so a model would "learn" the treatment from them. A test enforces this.
 | `regain_5s` | **Primary.** The defending team starts a possession within 5 s of the reception |
 | `epv_delta` | **Primary.** Change in the attacking team's expected possession value over this possession (SkillCorner EPV). Lower = better for the defence |
 | `forced_backward` | **Secondary.** The carrier passed backward, lost the ball or cleared it |
+| `loses_ball` | The possession ended in a loss of the ball |
+| `forced_back_or_long` | The carrier's pass went backward or was long |
+| `pushed_wide` | The possession ended in a wide channel |
+| `options_tight_end` | 1 if passing options at the end were hard or very hard (empty if SkillCorner gives no value) |
+| `dangerous_pass` | He played a pass to a target SkillCorner flags as dangerous |
+
+Model sign convention (`goals` in the settings): +1 if more is good for the defence; `epv_delta`, `shot_15s`, `dangerous_pass` are -1.
+
+### Tracking features (present only if `data/aggregates/tracking_features.csv` exists)
+
+Measured when the ball left the previous player, before anyone could react to the reception.
+
+| Column | Meaning |
+|---|---|
+| `trk_nearest_def_dist` | Metres from the receiver to the nearest defender |
+| `trk_def_within_10m`, `trk_att_within_10m` | Defenders / team-mates within 10 m of the receiver |
+| `trk_def_goal_side` | Outfield defenders between him and their goal |
+| `trk_def_length`, `trk_def_width` | Size of the defending outfield block |
+| `trk_nearest_def_id` | Id of the nearest defender (player view only, never a feature) |
 | `shot_15s` | **Secondary.** The attacking team shot within 15 s, before the defending team won the ball |
 
 All windows and lists can be changed in `configs/settings.yaml`.
+
+## Model outputs (written by `scripts/run_models.py` and `run_calls.py`)
+
+| File | One row = | Main columns |
+|---|---|---|
+| `scores.parquet` | one possession | `propensity`, `kept`, one AIPW pseudo-outcome `psi_<goal>` per goal |
+| `effects.parquet` | cell x goal | `level`, `cell`, `goal`, `effect` (pressed minus held), `lo`, `hi`, `benefit` (signed, good for defence), `sd`, `n_pressed`, `n_held` |
+| `effects_boot.parquet` | cell x bootstrap draw | `cell`, `b`, one effect column per goal |
+| `decisions.parquet` | preset x cell | `score`, `lo`, `hi`, `n_pressed`, `n_held`, `label` |

@@ -13,14 +13,11 @@ pitch:
 
 frames_per_second: 10
 
-# Possessions that start from a set piece are not pressing decisions.
+# Free kicks and corners are set plays, not pressing decisions.
+# Throw-ins and goal kicks stay in: teams use them as pressing triggers.
 excluded_start_types:
-  - throw_in_reception
-  - throw_in_interception
   - free_kick_reception
   - free_kick_interception
-  - goal_kick_reception
-  - goal_kick_interception
   - corner_reception
   - corner_interception
   - unknown
@@ -49,7 +46,12 @@ roles:
 # Features known at the moment of reception (decision time).
 features:
   numeric: [x, y, pass_distance_received, n_defenders_goal_side, last_line_height, minute]
-  categorical: [third, channel, start_type, received_from, high_pass, role,
+  # Team identity: pressing habits and quality differ by team (used by models only).
+  team: [attacking_team_id, defending_team_id]
+  # From tracking, at the snapshot BEFORE the reception. Used only if the file exists.
+  tracking: [trk_nearest_def_dist, trk_def_within_10m, trk_att_within_10m, trk_def_goal_side,
+             trk_def_length, trk_def_width]
+  categorical: [third, channel, start_type, received_from, pass_range_received, role,
                 defending_phase, organised_defense, game_state]
 
 # Columns that ARE the press. They must never be model features (leakage).
@@ -61,3 +63,39 @@ banned_feature_prefixes:
   - passing_option_ease
 
 seed: 42
+
+tracking_file: data/aggregates/tracking_features.csv
+
+# Coach goals. sign = +1 if MORE of the outcome is good for the defending team.
+goals:
+  regain_5s: 1
+  loses_ball: 1
+  forced_back_or_long: 1
+  pushed_wide: 1
+  options_tight_end: 1
+  epv_delta: -1
+  shot_15s: -1
+  dangerous_pass: -1
+
+models:
+  folds: 5                     # GroupKFold by match
+  inner_folds: 4               # match folds used to calibrate probabilities
+  trim: [0.05, 0.95]           # drop rows with a press probability outside this range
+  boosting: {max_depth: 3, learning_rate: 0.05, max_iter: 150, min_samples_leaf: 50, l2_regularization: 1.0}
+
+effects:
+  bootstrap: 200
+  line_bands: [25, 40]         # low < 25 m <= mid <= 40 m < high (last line, from own goal)
+  # Triggers can overlap (a wide back pass is both). name: {column: values}
+  triggers:
+    back_pass: {received_from: [backward]}
+    wide_reception: {channel: [wide_left, wide_right]}
+    cb_on_ball: {role: [CB]}
+    after_turnover: {start_type: [pass_interception, recovery]}
+    throw_in: {start_type: [throw_in_reception, throw_in_interception]}
+    goal_kick: {start_type: [goal_kick_reception, goal_kick_interception]}
+
+calls:
+  min_edge: 0.02               # in outcome standard deviations; a coach slider
+  max_width: 0.20              # a range wider than this (and crossing the edge) is not enough evidence
+  min_cases: 30                # per arm (pressed and held)

@@ -7,6 +7,8 @@ Output: the `possessions` table described in docs/data_schema.md.
 Banned "pressure" columns are never copied into the table.
 """
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 
@@ -16,7 +18,8 @@ ID_COLUMNS = ["match_id", "event_id", "period", "frame_start", "frame_end",
               "attacking_team_id", "defending_team_id", "player_id", "player_name"]
 TREATMENT_COLUMNS = ["pressed", "pressed_within_2s", "pressed_excl_other",
                      "n_engagements", "first_engagement_subtype", "first_presser_id"]
-OUTCOME_COLUMNS = ["regain_5s", "shot_15s", "forced_backward", "epv_delta"]
+OUTCOME_COLUMNS = ["regain_5s", "shot_15s", "forced_backward", "epv_delta", "loses_ball",
+                   "forced_back_or_long", "pushed_wide", "options_tight_end", "dangerous_pass"]
 
 
 def _treatment(poss: pd.DataFrame, events: pd.DataFrame, settings: dict) -> pd.DataFrame:
@@ -56,7 +59,8 @@ def _features(poss: pd.DataFrame, matches: pd.DataFrame, settings: dict) -> pd.D
     df["third"] = df["third_start"]
     df["channel"] = df["channel_start"]
     df["received_from"] = df["pass_direction_received"].fillna("not_a_pass")
-    df["high_pass"] = df["high_pass"].map({True: "yes", False: "no"}).fillna("not_a_pass")
+    # Length of the pass he RECEIVED (known at reception). Empty if no pass.
+    df["pass_range_received"] = df["pass_range_received"].fillna("not_a_pass")
     df["n_defenders_goal_side"] = df["n_opponents_ahead_start"]
     df["last_line_height"] = df["last_defensive_line_height_start"]
     df["defending_phase"] = df["team_out_of_possession_phase_type"]
@@ -87,3 +91,14 @@ def build_possession_table(events: pd.DataFrame, matches: pd.DataFrame, settings
     table = poss[ID_COLUMNS + feature_columns(settings) + TREATMENT_COLUMNS + OUTCOME_COLUMNS]
     check_no_banned(table.columns, settings)
     return table.reset_index(drop=True)
+
+
+def add_tracking(table: pd.DataFrame, path, settings: dict) -> pd.DataFrame:
+    """Join the tracking features if the file exists (the build also works without it)."""
+    if not Path(path).exists():
+        return table
+    cols = settings["features"]["tracking"] + ["trk_nearest_def_id"]  # the id is NOT a feature
+    trk = pd.read_csv(path)[["match_id", "event_id"] + cols]
+    out = table.merge(trk, on=["match_id", "event_id"], how="left", validate="one_to_one")
+    check_no_banned(out.columns, settings)
+    return out

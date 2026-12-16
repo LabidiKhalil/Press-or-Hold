@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, so "s
 
 from src.config import load_settings, resolve
 from src.data.loader import ensure_data, load_events, load_match_info
-from src.features.table import build_possession_table
+from src.features.table import add_tracking, build_possession_table
 
 
 def main() -> None:
@@ -30,13 +30,19 @@ def main() -> None:
 
     table = build_possession_table(load_events(data_dir), load_match_info(data_dir), settings)
 
+    table = add_tracking(table, resolve(settings["tracking_file"]), settings)
+
     out = resolve("data/aggregates") / "possessions.parquet"
-    out.parent.mkdir(exist_ok=True)
+    out.parent.mkdir(parents=True, exist_ok=True)
     table.to_parquet(out, index=False)
 
     print(f"Saved {out}")
     print(f"Rows (open-play possessions): {len(table):,} from {table['match_id'].nunique()} matches")
     print(f"Pressed: {table['pressed'].sum():,}   Held: {(~table['pressed']).sum():,}")
+    for name, rule in settings["effects"]["triggers"].items():
+        (column, values), = rule.items()
+        t = table[table[column].isin(values)]
+        print(f"  {name:15s} rows={len(t):6,}  pressed={int(t['pressed'].sum()):6,}  held={int((~t['pressed']).sum()):6,}")
     print(table.groupby("pressed")[["regain_5s", "shot_15s", "forced_backward", "epv_delta"]].mean().round(3))
 
 

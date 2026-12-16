@@ -3,8 +3,9 @@
 What it does: for every possession, looks forward in time within the same match
 and period and labels four outcomes, identically for pressed and held possessions.
 Input: possessions with match_id, period, frame_start, team_id, end_type, pass_direction,
-possession_epv_delta_for.
-Output: the same rows plus regain_5s, shot_15s, forced_backward, epv_delta.
+possession_epv_delta_for, pass_range,
+channel_end, passing_option_ease_end, player_targeted_dangerous.
+Output: the same rows plus the outcome columns (old four and the coach goals).
 Times are in frames (10 per second). Windows come from the settings.
 """
 
@@ -61,4 +62,18 @@ def add_outcomes(possessions: pd.DataFrame, settings: dict) -> pd.DataFrame:
     df["shot_15s"] = (delay_shot <= shot_frames) & shot_before_regain
     df["forced_backward"] = df["end_type"].isin(backward_ends) | df["pass_direction"].eq("backward")
     df["epv_delta"] = df["possession_epv_delta_for"]
+    return _add_goals(df)
+
+
+def _add_goals(df: pd.DataFrame) -> pd.DataFrame:
+    """Extra coach goals, read from how the possession ENDED (never used as inputs)."""
+    df["loses_ball"] = df["end_type"].eq("possession_loss")
+    # pass_direction / pass_range describe the pass the carrier PLAYS (an outcome).
+    df["forced_back_or_long"] = df["pass_direction"].eq("backward") | df["pass_range"].eq("long")
+    df["pushed_wide"] = df["channel_end"].isin(["wide_left", "wide_right"])
+    # SkillCorner leaves this empty sometimes: keep it missing, do not call it "not tight".
+    ease = df["passing_option_ease_end"]
+    df["options_tight_end"] = ease.isin(["hard", "very_hard"]).astype("float").where(ease.notna())
+    # Empty when no pass was played: then no dangerous pass was made.
+    df["dangerous_pass"] = df["player_targeted_dangerous"].eq(True)
     return df
