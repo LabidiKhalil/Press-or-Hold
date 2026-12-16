@@ -78,7 +78,8 @@ def robustness(table: pd.DataFrame, settings: dict, main_scores: pd.DataFrame) -
 
 
 def leave_one_match_out(scores: pd.DataFrame, goals: list) -> pd.DataFrame:
-    """Effect per goal with each match left out (no refit: the AIPW values are already cross-fitted)."""
+    """Drop-one-match averaging: effect per goal without each match. NOT a refit: the nuisance
+    models still saw that match, so this checks that no single match drives the mean."""
     k = scores[scores["kept"]]
     rows = [{"left_out": m, **{g: k.loc[k["match_id"] != m, f"psi_{g}"].mean() for g in goals}}
             for m in sorted(k["match_id"].unique())]

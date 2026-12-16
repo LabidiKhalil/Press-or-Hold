@@ -19,7 +19,9 @@ def t_learner(X, y, T, folds, settings: dict, kind: str) -> tuple[np.ndarray, np
         te = folds == k
         for arm in (1, 0):
             tr = (folds != k) & seen & (T == arm)
-            if binary and len(np.unique(y[tr])) == 1:   # e.g. direct_win is never true when held
+            if not tr.any():                             # no training rows in this arm
+                mu[arm][te] = np.nan
+            elif binary and len(np.unique(y[tr])) == 1:   # e.g. direct_win is never true when held
                 mu[arm][te] = y[tr][0]
             elif binary:
                 mu[arm][te] = fit_predict_proba(X[tr], y[tr], X[te], settings, kind)

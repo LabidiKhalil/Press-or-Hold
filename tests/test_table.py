@@ -153,3 +153,10 @@ def test_built_table_matches_schema():
     assert (t["x"].abs() <= 60).all() and (t["y"].abs() <= 40).all()
     ladder = ["regain_5s", "ladder_regain_5_15s", "ladder_contained", "ladder_advanced"]
     assert (t[ladder].sum(axis=1) == 1).all()
+
+
+def test_decision_frame_recent_and_fallback():
+    from src.features.clock import decision_frames
+    poss = pd.DataFrame({"frame_start": [0, 50, 200], "frame_end": [40, 100, 230]})
+    # second: previous ended 1 s before -> its end; third: gap 10 s -> reception - 0.5 s
+    assert decision_frames(poss, SETTINGS).tolist() == [-5, 40, 195]
