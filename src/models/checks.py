@@ -40,10 +40,18 @@ def backups(table: pd.DataFrame, settings: dict) -> dict:
     """Same headline effects under other reasonable definitions. Each is a full refit."""
     runs = {"pressed_within_2s": {"treatment": "pressed_within_2s"},
             "pressed_excl_other": {"treatment": "pressed_excl_other"},
-            "trim_0.10": {"trim": [0.10, 0.90]}}
+            "trim_0.10": {"trim": [0.10, 0.90]},
+            # SkillCorner's phase labels cover a time window that can include what happened
+            # AFTER the reception (possible leak). Show the effects without them.
+            "no_phase_labels": {}}
     out = {}
     for name, kwargs in runs.items():
-        scores = run_aipw(table, settings, **kwargs)
+        used = settings
+        if name == "no_phase_labels":
+            f = settings["features"]
+            drop = {"defending_phase", "organised_defense"}
+            used = {**settings, "features": {**f, "categorical": [c for c in f["categorical"] if c not in drop]}}
+        scores = run_aipw(table, used, **kwargs)
         if "treatment" in kwargs:  # count pressed / held by the definition actually used
             scores = scores.assign(pressed=scores[kwargs["treatment"]])
         out[name] = {"dropped": int((~scores["kept"]).sum()), "ate": ate_with_range(scores, settings)}
@@ -56,10 +64,11 @@ def turnover_split(scores: pd.DataFrame, settings: dict) -> list[dict]:
     rows = []
     for column in ["start_type", "defending_phase"]:
         for value, group in scores[turn].groupby(column):
-            if group["kept"].sum() < 2 * settings["calls"]["min_cases"]:
-                continue
-            ate = ate_with_range(group, settings)["regain_5s"]
             kept = group[group["kept"]]
+            arms = kept["pressed"].value_counts()
+            if min(arms.get(True, 0), arms.get(False, 0)) < settings["calls"]["min_cases"]:
+                continue                                   # same 30-per-arm rule as the calls
+            ate = ate_with_range(group, settings)["regain_5s"]
             rows.append({"split": column, "value": value, "n": len(kept),
                          "n_held": int((~kept["pressed"]).sum()), **ate})
     return rows

@@ -4,7 +4,7 @@ import numpy as np
 
 from src.config import load_settings
 from src.models.aipw import run_aipw
-from src.models.checks import placebo, shuffle_within_match, timing
+from src.models.checks import backups, placebo, shuffle_within_match, timing, turnover_split
 from src.models.effects import compute_effects
 from src.visualization.figures import effects_figure, overlap_figure
 from tests.synth import make_settings, make_table
@@ -26,6 +26,18 @@ def test_placebo_kills_a_real_effect():
     assert fake.groupby("match_id")["pressed"].sum().equals(t.groupby("match_id")["pressed"].sum())
     assert abs(placebo(t, S)["regain_5s"]["effect"]) < 0.05
     assert timing(t, S)["held"]["median_seconds"] == 2.0
+
+
+def test_backups_use_their_own_treatment_and_small_groups_are_skipped():
+    t, S = _table_and_settings()
+    t = t.assign(pressed_within_2s=t["pressed"], pressed_excl_other=~t["pressed"])
+    out = backups(t, S)
+    assert set(out) == {"pressed_within_2s", "pressed_excl_other", "trim_0.10", "no_phase_labels"}
+    flipped = out["pressed_excl_other"]["ate"]["regain_5s"]["effect"]
+    assert flipped < 0 < out["pressed_within_2s"]["ate"]["regain_5s"]["effect"]
+    scores = run_aipw(t, S)
+    scores.loc[scores.index[20:], "pressed"] = True                # almost nobody held
+    assert turnover_split(scores, S) == []
 
 
 def test_figures_are_written(tmp_path):
