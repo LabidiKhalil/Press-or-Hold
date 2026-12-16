@@ -9,9 +9,9 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from pressorhold.config import load_settings, resolve
-from pressorhold.outcomes import add_outcomes
-from pressorhold.table import (ID_COLUMNS, OUTCOME_COLUMNS, TREATMENT_COLUMNS,
+from src.config import load_settings, resolve
+from src.features.outcomes import add_outcomes
+from src.features.table import (ID_COLUMNS, OUTCOME_COLUMNS, TREATMENT_COLUMNS,
                                check_no_banned, feature_columns)
 
 SETTINGS = load_settings()
@@ -60,7 +60,7 @@ def test_banned_columns_are_rejected():
     check_no_banned(feature_columns(SETTINGS), SETTINGS)  # the configured features are clean
 
 
-TABLE = resolve("artifacts") / "possessions.parquet"
+TABLE = resolve("data/aggregates") / "possessions.parquet"
 
 
 @pytest.mark.skipif(not TABLE.exists(), reason="run scripts/build_table.py first")

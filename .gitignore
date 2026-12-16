@@ -225,7 +225,8 @@ __marimo__/
 
 # project data and build outputs (never committed)
 data/
-artifacts/
+archive/
+notebooks/exploratory/
 
 # private working files (local only)
 CLAUDE.md

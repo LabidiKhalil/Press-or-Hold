@@ -1,7 +1,7 @@
 # Data schema
 
 All tables are built from the [SkillCorner open data](https://github.com/SkillCorner/opendata)
-(A-League 2024/25, 20 matches) and saved in `artifacts/` by the build scripts.
+(A-League 2024/25, 20 matches) and saved in `data/aggregates/` by the build scripts.
 
 ## `possessions.parquet`: the analysis table
 

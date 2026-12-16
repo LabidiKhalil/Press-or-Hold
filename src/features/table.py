@@ -10,7 +10,7 @@ Banned "pressure" columns are never copied into the table.
 import numpy as np
 import pandas as pd
 
-from pressorhold.outcomes import add_outcomes
+from src.features.outcomes import add_outcomes
 
 ID_COLUMNS = ["match_id", "event_id", "period", "frame_start", "frame_end",
               "attacking_team_id", "defending_team_id", "player_id", "player_name"]

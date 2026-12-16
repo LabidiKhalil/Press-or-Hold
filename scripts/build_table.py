@@ -1,17 +1,22 @@
 """Step 1 of the pipeline: data -> possession table.
 
 Usage:
-    python scripts/build_table.py                     # downloads data into data/opendata if needed
+    python scripts/build_table.py                     # downloads data into data/matches if needed
     python scripts/build_table.py --data-dir PATH     # use a local clone's `data` folder instead
-Output: artifacts/possessions.parquet and a short summary in the terminal.
+Output: data/aggregates/possessions.parquet and a short summary in the terminal.
 """
 
 import argparse
 from pathlib import Path
 
-from pressorhold.config import load_settings, resolve
-from pressorhold.data import ensure_data, load_events, load_match_info
-from pressorhold.table import build_possession_table
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, so "src" imports work
+
+from src.config import load_settings, resolve
+from src.data.loader import ensure_data, load_events, load_match_info
+from src.features.table import build_possession_table
 
 
 def main() -> None:
@@ -25,7 +30,7 @@ def main() -> None:
 
     table = build_possession_table(load_events(data_dir), load_match_info(data_dir), settings)
 
-    out = resolve("artifacts") / "possessions.parquet"
+    out = resolve("data/aggregates") / "possessions.parquet"
     out.parent.mkdir(exist_ok=True)
     table.to_parquet(out, index=False)
 

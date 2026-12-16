@@ -6,7 +6,7 @@ Questions:
 3. Does the pressed-vs-held difference survive a first, simple adjustment?
 Method: logistic regressions, out-of-fold by match (GroupKFold), then an
 inverse-probability-weighted (IPW) comparison, overall and per trigger.
-Input: artifacts/possessions.parquet. Output: a printed report.
+Input: data/aggregates/possessions.parquet. Output: a printed report.
 """
 
 import numpy as np
@@ -19,7 +19,12 @@ from sklearn.model_selection import GroupKFold
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from pressorhold.config import load_settings, resolve
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # repo root, so "src" imports work
+
+from src.config import load_settings, resolve
 
 S = load_settings()
 NUM, CAT = S["features"]["numeric"], S["features"]["categorical"]
@@ -64,7 +69,7 @@ def report(t: pd.DataFrame, p: np.ndarray, name: str) -> dict:
 
 
 def main() -> None:
-    t = pd.read_parquet(resolve("artifacts") / "possessions.parquet")
+    t = pd.read_parquet(resolve("data/aggregates") / "possessions.parquet")
     p = propensity(t)
     print(f"Propensity AUC (out-of-fold by match): {roc_auc_score(t['pressed'], p):.3f}")
     print(f"Press probability quantiles: {np.round(np.quantile(p, [0.01, 0.1, 0.5, 0.9, 0.99]), 3)}\n")
