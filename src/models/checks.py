@@ -1,85 +1,94 @@
-"""Honesty checks: placebo, backup definitions, direction, and the after-turnover puzzle.
+"""Honesty checks: calibration rule, placebo, robustness over treatment definitions, stability.
 
-Input: the possession table, settings and the headline scores.
-Output: plain dicts (saved as checks.json by scripts/run_checks.py).
+Input: the possession table, the settings (pass rules in configs/checks.yaml), main scores.
+Output: plain dicts (saved as checks.json by scripts/run_checks.py); `ok` flags = pass rules.
 """
 
 import numpy as np
 import pandas as pd
+from joblib import Parallel, delayed
 
 from src.models.aipw import run_aipw
+from src.models.design import analysis_rows
 from src.models.effects import compute_effects
+from src.models.propensity import calibration_table
 
 
 def ate_with_range(scores: pd.DataFrame, settings: dict) -> dict:
-    """Average effect per goal over all kept rows, with a match-bootstrap 95% range."""
-    effects, _ = compute_effects(scores, settings, names={})
-    overall = effects[effects["level"] == "overall"].set_index("goal")
-    out = {g: {k: float(overall.loc[g, k]) for k in ["effect", "lo", "hi", "sd"]} for g in overall.index}
-    for row in out.values():
-        row["effect_in_sd"] = row["effect"] / row["sd"] if row["sd"] > 0 else 0.0
+    """Average effect per goal over kept rows, with a match-bootstrap 95% range."""
+    effects, _ = compute_effects(scores, settings, names={}, overall_only=True)
+    out = {}
+    for r in effects.itertuples():
+        out[r.goal] = {"effect": float(r.effect), "lo": float(r.lo), "hi": float(r.hi), "sd": float(r.sd),
+                       "effect_in_sd": float(r.effect / r.sd) if r.sd > 0 else 0.0,
+                       "n_pressed": r.n_pressed, "n_held": r.n_held}
     return out
 
 
-def shuffle_within_match(table: pd.DataFrame, seed: int) -> pd.DataFrame:
+def calibration_rule(scores: pd.DataFrame, rules: dict) -> dict:
+    """Before and after recalibration; only bins with enough rows are judged."""
+    tables = {k: calibration_table(scores["treated"], scores[c], rules["bins"])
+              for k, c in [("before", "propensity_raw"), ("after", "propensity")]}
+    judged = tables["after"][tables["after"]["n"] >= rules["min_rows"]]
+    return {"ok": bool((judged["gap"].abs() <= rules["max_gap"]).all()),
+            **{k: t.to_dict("records") for k, t in tables.items()}}
+
+
+def shuffle_within_match(rows: pd.DataFrame, seed: int) -> pd.DataFrame:
     """Placebo treatment: same share of presses per match, but handed out at random."""
     rng = np.random.default_rng(seed)
-    fake = table.groupby("match_id")["pressed"].transform(lambda s: rng.permutation(s.to_numpy()))
-    return table.assign(pressed=fake.astype(bool))
+    fake = rows.groupby("match_id")["treated"].transform(lambda s: rng.permutation(s.to_numpy()))
+    return rows.assign(treated=fake.astype(bool))
 
 
-def placebo(table: pd.DataFrame, settings: dict) -> dict:
-    """Refit everything on the shuffled treatment. Every effect should be about 0."""
-    result = ate_with_range(run_aipw(shuffle_within_match(table, settings["seed"]), settings), settings)
-    for row in result.values():
-        row["ok"] = bool(row["lo"] <= 0 <= row["hi"] or abs(row["effect_in_sd"]) < 0.02)
-    return result
-
-
-def backups(table: pd.DataFrame, settings: dict) -> dict:
-    """Same headline effects under other reasonable definitions. Each is a full refit."""
-    runs = {"pressed_within_2s": {"treatment": "pressed_within_2s"},
-            "pressed_excl_other": {"treatment": "pressed_excl_other"},
-            "trim_0.10": {"trim": [0.10, 0.90]},
-            # What the answer would be WITH the leaky phase labels (they describe the
-            # end of the possession). Shown to size the leak, not to be used.
-            "with_phase_labels": {}}
+def placebo(rows: pd.DataFrame, settings: dict, real: dict) -> dict:
+    """Refit everything on many shuffled treatments. Mean fake effect must be about 0, and the
+    real effect of the listed goals must lie outside every fake one."""
+    rules = settings["checks"]["placebo"]
+    seeds = [settings["seed"] + i for i in range(rules["shuffles"])]
+    fakes = Parallel(n_jobs=4)(delayed(lambda sd: ate_with_range(
+        run_aipw(shuffle_within_match(rows, sd), settings), settings))(sd) for sd in seeds)
     out = {}
-    for name, kwargs in runs.items():
-        used = settings
-        if name == "with_phase_labels":
-            f = settings["features"]
-            used = {**settings, "features": {**f, "categorical": f["categorical"] + f["phase_labels"]}}
-        scores = run_aipw(table, used, **kwargs)
-        if "treatment" in kwargs:  # count pressed / held by the definition actually used
-            scores = scores.assign(pressed=scores[kwargs["treatment"]])
-        out[name] = {"dropped": int((~scores["kept"]).sum()), "ate": ate_with_range(scores, settings)}
+    for goal in real:
+        f = np.array([x[goal]["effect"] for x in fakes])
+        sd = real[goal]["sd"]
+        mean_ok = abs(f.mean()) <= rules["max_mean_sd"] * sd
+        outside = not (f.min() <= real[goal]["effect"] <= f.max())
+        out[goal] = {"mean": float(f.mean()), "lo": float(np.quantile(f, 0.025)), "hi": float(np.quantile(f, 0.975)),
+                     "mean_in_sd": float(f.mean() / sd) if sd > 0 else 0.0, "real": real[goal]["effect"],
+                     "real_outside": outside,
+                     "ok": bool(mean_ok and (outside or goal not in rules["real_outside_goals"]))}
     return out
 
 
-def turnover_split(scores: pd.DataFrame, settings: dict) -> list[dict]:
-    """Regain effect after an interception/recovery, split by how chaotic the moment was."""
-    turn = scores["start_type"].isin(["pass_interception", "recovery"])
-    rows = []
-    for column in ["start_type", "defending_phase"]:
-        for value, group in scores[turn].groupby(column):
-            kept = group[group["kept"]]
-            arms = kept["pressed"].value_counts()
-            if min(arms.get(True, 0), arms.get(False, 0)) < settings["calls"]["min_cases"]:
-                continue                                   # same 30-per-arm rule as the calls
-            ate = ate_with_range(group, settings)["regain_5s"]
-            rows.append({"split": column, "value": value, "n": len(kept),
-                         "n_held": int((~kept["pressed"]).sum()), **ate})
-    return rows
+def robustness(table: pd.DataFrame, settings: dict, main_scores: pd.DataFrame) -> tuple[dict, dict]:
+    """ATE per goal under each treatment definition; a goal is a headline if it agrees
+    (same sign as main, range excludes 0) in at least `min_agree` definitions."""
+    scores = {"main": main_scores}
+    for name in settings["treatment"]["definitions"]:
+        if name != "main":
+            scores[name] = run_aipw(analysis_rows(table, settings, name), settings)
+    ate = {name: ate_with_range(s, settings) for name, s in scores.items()}
+    verdict = {}
+    for goal, m in ate["main"].items():
+        agree = [n for n, a in ate.items() if np.sign(a[goal]["effect"]) == np.sign(m["effect"])
+                 and (a[goal]["lo"] > 0 or a[goal]["hi"] < 0)]
+        verdict[goal] = {"agree": agree, "headline": len(agree) >= settings["checks"]["robustness"]["min_agree"]}
+    return {"ate": ate, "goals": verdict}, scores
 
 
-def timing(table: pd.DataFrame, settings: dict) -> dict:
-    """WARNING SIGN: a press is logged DURING the possession, so long possessions have more
-    time to be pressed. A quick one-touch pass is often 'held' simply because nobody arrived."""
-    seconds = (table["frame_end"] - table["frame_start"]) / settings["frames_per_second"]
-    out = {}
-    for name, mask in [("pressed", table["pressed"]), ("held", ~table["pressed"])]:
-        out[name] = {"median_seconds": float(seconds[mask].median()),
-                     "share_under_1s": float((seconds[mask] < 1).mean()),
-                     "share_over_5s": float((seconds[mask] > 5).mean())}
-    return out
+def leave_one_match_out(scores: pd.DataFrame, goals: list) -> pd.DataFrame:
+    """Effect per goal with each match left out (no refit: the AIPW values are already cross-fitted)."""
+    k = scores[scores["kept"]]
+    rows = [{"left_out": m, **{g: k.loc[k["match_id"] != m, f"psi_{g}"].mean() for g in goals}}
+            for m in sorted(k["match_id"].unique())]
+    return pd.DataFrame(rows)
+
+
+def loss_rates(table: pd.DataFrame) -> dict:
+    """Ball-loss rate: pressed with a direct result (tackle-like), pressed without, held (main definition)."""
+    rows = table[table["status_main"].isin(["pressed", "held"])]
+    groups = {"pressed_direct": rows["status_main"].eq("pressed") & rows["direct_win"],
+              "pressed_no_direct": rows["status_main"].eq("pressed") & ~rows["direct_win"],
+              "held": rows["status_main"].eq("held")}
+    return {k: {"n": int(m.sum()), "loss_rate": float(rows.loc[m, "loses_ball"].mean())} for k, m in groups.items()}

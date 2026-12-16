@@ -1,7 +1,10 @@
-"""Step 4: placebo, backup definitions, direction check, after-turnover split, timing.
+"""Step 4: pass rules (configs/checks.yaml) and robustness. Exits non-zero if a rule fails.
 
+Checks: calibration after recalibration, 20 placebo shuffles, the 5 treatment definitions
+(robustness rule -> which goals are headlines), extra sensitivities (late presses as held,
+trim 0.10), feature-group ablation, leave-one-match-out, the after-turnover test, loss rates.
 Usage:  python scripts/run_checks.py   (after run_models.py)
-Output: data/aggregates/checks.json and a plain-words printout.
+Output: data/aggregates/checks.json, loo.csv and a plain-words printout.
 """
 
 import json
@@ -13,37 +16,54 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pandas as pd  # noqa: E402
 
 from src.config import load_settings, resolve  # noqa: E402
-from src.models.checks import ate_with_range, backups, placebo, timing, turnover_split  # noqa: E402
+from src.models.aipw import run_aipw  # noqa: E402
+from src.models.checks import (ate_with_range, calibration_rule, leave_one_match_out, loss_rates,  # noqa: E402
+                               placebo, robustness)
+from src.models.design import GROUPS, analysis_rows  # noqa: E402
+from src.models.turnover import turnover_test  # noqa: E402
 
 
 def show(title: str, ate: dict) -> None:
     print(f"\n{title}")
     for goal, r in ate.items():
-        print(f"  {goal:20s} {r['effect']:+.4f}  95% [{r['lo']:+.4f}, {r['hi']:+.4f}]  ({r['effect_in_sd']:+.3f} SD)")
+        print(f"  {goal:22s} {r['effect']:+.4f}  95% [{r['lo']:+.4f}, {r['hi']:+.4f}]  ({r['effect_in_sd']:+.3f} SD)")
 
 
-def main() -> None:
+def main() -> int:
     S = load_settings()
     out = resolve("data/aggregates")
     table = pd.read_parquet(out / "possessions.parquet")
     scores = pd.read_parquet(out / "scores.parquet")
-    checks = {"dropped_by_trim": int((~scores["kept"]).sum()), "rows": len(scores),
-              "overall": ate_with_range(scores, S), "placebo": placebo(table, S),
-              "backups": backups(table, S), "turnover": turnover_split(scores, S),
-              "timing": timing(table, S)}
-    (out / "checks.json").write_text(json.dumps(checks, indent=1), encoding="utf-8")
+    rows = analysis_rows(table, S)
+    main_ate = ate_with_range(scores, S)
+    robust, by_def = robustness(table, S, scores)
+    extra = {"late_as_held": run_aipw(analysis_rows(table, S, late_as_held=True), S),
+             "trim_0.10": run_aipw(rows, S, trim=[0.10, 0.90])}
+    ablation = {f"without_{g}": ate_with_range(run_aipw(rows, S, groups=[x for x in GROUPS if x != g]), S)
+                for g in GROUPS}
+    checks = {
+        "rows_compared": len(scores), "trimmed": int((~scores["kept"]).sum()),
+        "status_counts": table["status_main"].value_counts().to_dict(),
+        "calibration": calibration_rule(scores, S["checks"]["calibration"]),
+        "overall": main_ate, "robustness": robust,
+        "sensitivity": {k: ate_with_range(v, S) for k, v in extra.items()}, "ablation": ablation,
+        "placebo": placebo(rows, S, main_ate), "loss_rates": loss_rates(table),
+        "turnover": turnover_test(scores, by_def["excl_other"], S),
+    }
+    leave_one_match_out(scores, list(main_ate)).to_csv(out / "loo.csv", index=False)
+    (out / "checks.json").write_text(json.dumps(checks, indent=1, default=str), encoding="utf-8")
 
-    print(f"Overlap: {checks['dropped_by_trim']} of {checks['rows']} possessions trimmed "
-          f"({checks['dropped_by_trim'] / checks['rows']:.1%}).")
-    show("Overall effect of pressing (pressed minus held, raw units):", checks["overall"])
-    show("Placebo (treatment shuffled within match; should be about 0):", checks["placebo"])
-    print("  PLACEBO OK" if all(r["ok"] for r in checks["placebo"].values()) else "  PLACEBO FAILED")
-    for name, run in checks["backups"].items():
-        show(f"Backup: {name} ({run['dropped']} trimmed)", run["ate"])
-    print("\nRegain effect after interception/recovery, by group:")
-    print(pd.DataFrame(checks["turnover"]).to_string(index=False))
-    print("\nTiming warning (length of possession):", checks["timing"])
+    print(f"Compared {checks['rows_compared']} possessions; trimmed {checks['trimmed']}. Status: {checks['status_counts']}")
+    show("Overall effect of a press that starts after the pass (main definition):", main_ate)
+    print("\nHeadline goals (agree in 4 of 5 definitions):",
+          [g for g, v in robust["goals"].items() if v["headline"]])
+    print("Loss rates:", checks["loss_rates"])
+    print(f"After-turnover verdict: {checks['turnover']['verdict']}")
+    failed = [name for name, ok in [("calibration", checks["calibration"]["ok"])]
+              + [(f"placebo:{g}", v["ok"]) for g, v in checks["placebo"].items()] if not ok]
+    print("\nPASS RULES:", "all passed" if not failed else f"FAILED {failed}")
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
