@@ -37,8 +37,8 @@ Built by `scripts/build_table.py`. Current size: 17,977 rows (12,641 pressed, 5,
 | `received_from` | **Trigger:** direction of the pass he received (backward = back pass); `not_a_pass` otherwise |
 | `pass_range_received` | Length band of the pass he received: short / medium / long (`not_a_pass` if none). Replaces `high_pass`, which described the pass he played *after* the decision |
 | `role` | **Trigger:** carrier's role group (GK, CB, FB, DM, MF, W, FW) |
-| `defending_phase` | The defending team's phase: high / medium / low block, transition, chaotic… |
-| `organised_defense` | Whether the defending team was organised (`yes` / `no` / `unknown`) |
+| `defending_phase` (NOT a model input: set from what happens after) | The defending team's phase: high / medium / low block, transition, chaotic… |
+| `organised_defense` (NOT a model input) | Whether the defending team was organised (`yes` / `no` / `unknown`) |
 | `game_state` | Score state for the attacking team: winning / drawing / losing |
 
 **Never used as features:** SkillCorner's pressure measures (overall pressure, time to impact,
@@ -62,6 +62,7 @@ so a model would "learn" the treatment from them. A test enforces this.
 |---|---|
 | `regain_5s` | **Primary.** The defending team starts a possession within 5 s of the reception |
 | `epv_delta` | **Primary.** Change in the attacking team's expected possession value over this possession (SkillCorner EPV). Lower = better for the defence |
+| `shot_15s` | **Secondary.** The attacking team took a shot (end of the shooting possession) within 15 s, before the defending team won the ball |
 | `forced_backward` | **Secondary.** The carrier passed backward, lost the ball or cleared it |
 | `loses_ball` | The possession ended in a loss of the ball |
 | `forced_back_or_long` | The carrier's pass went backward or was long |
@@ -73,7 +74,7 @@ Model sign convention (`goals` in the settings): +1 if more is good for the defe
 
 ### Tracking features (present only if `data/aggregates/tracking_features.csv` exists)
 
-Measured when the ball left the previous player, before anyone could react to the reception.
+Measured when the ball left the previous player, before the reception (a press may already be under way).
 
 | Column | Meaning |
 |---|---|
@@ -82,7 +83,6 @@ Measured when the ball left the previous player, before anyone could react to th
 | `trk_def_goal_side` | Outfield defenders between him and their goal |
 | `trk_def_length`, `trk_def_width` | Size of the defending outfield block |
 | `trk_nearest_def_id` | Id of the nearest defender (player view only, never a feature) |
-| `shot_15s` | **Secondary.** The attacking team shot within 15 s, before the defending team won the ball |
 
 All windows and lists can be changed in `configs/settings.yaml`.
 

@@ -2,7 +2,7 @@
 
 What it does: for every possession, looks forward in time within the same match
 and period and labels four outcomes, identically for pressed and held possessions.
-Input: possessions with match_id, period, frame_start, team_id, end_type, pass_direction,
+Input: possessions with match_id, period, frame_start, frame_end, team_id, end_type, pass_direction,
 possession_epv_delta_for, pass_range,
 channel_end, passing_option_ease_end, player_targeted_dangerous.
 Output: the same rows plus the outcome columns (old four and the coach goals).
@@ -28,11 +28,12 @@ def _next_opponent_frame(g: pd.DataFrame) -> np.ndarray:
 
 
 def _next_shot_frame_same_team(g: pd.DataFrame) -> np.ndarray:
-    """For each row: frame of the next possession by the SAME team that ends in a shot (incl. itself)."""
+    """For each row: frame of the next SHOT by the same team (incl. this possession).
+    A shot is taken when its possession ENDS, so we use frame_end."""
     out = np.full(len(g), np.nan)
     for _, idx in g.groupby("team_id").indices.items():
         sub = g.iloc[idx]
-        shot_frames = np.where(sub["end_type"].eq("shot"), sub["frame_start"].astype(float), np.inf)
+        shot_frames = np.where(sub["end_type"].eq("shot"), sub["frame_end"].astype(float), np.inf)
         # reverse cumulative minimum = earliest shot at or after each row
         nxt = np.minimum.accumulate(shot_frames[::-1])[::-1]
         out[idx] = np.where(np.isinf(nxt), np.nan, nxt)
@@ -56,7 +57,7 @@ def add_outcomes(possessions: pd.DataFrame, settings: dict) -> pd.DataFrame:
 
     delay_opp = next_opp - df["frame_start"].to_numpy(dtype=float)
     delay_shot = next_shot - df["frame_start"].to_numpy(dtype=float)
-    shot_before_regain = np.isnan(next_opp) | (next_shot < next_opp)
+    shot_before_regain = np.isnan(next_opp) | (next_shot <= next_opp)
 
     df["regain_5s"] = (delay_opp <= regain_frames)
     df["shot_15s"] = (delay_shot <= shot_frames) & shot_before_regain

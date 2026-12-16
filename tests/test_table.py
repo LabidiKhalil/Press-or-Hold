@@ -20,7 +20,7 @@ SETTINGS = load_settings()
 def _poss(rows):
     """rows: (team_id, frame_start, end_type, pass_direction)"""
     return pd.DataFrame([
-        {"match_id": 1, "period": 1, "team_id": t, "frame_start": f, "end_type": e,
+        {"match_id": 1, "period": 1, "team_id": t, "frame_start": f, "frame_end": f + 5, "end_type": e,
          "pass_direction": d, "possession_epv_delta_for": 0.0, "pass_range": None,
          "channel_end": "center", "passing_option_ease_end": None, "player_targeted_dangerous": None}
         for t, f, e, d in rows
@@ -44,6 +44,10 @@ def test_shot_counts_only_before_defenders_regain():
     # A shoots at frame 100 (10 s) with no B possession in between -> shot within 15 s
     out = add_outcomes(_poss([("A", 0, "pass", "forward"), ("A", 100, "shot", None)]), SETTINGS)
     assert bool(out.loc[0, "shot_15s"]) is True
+    # starts at 14 s but the shot itself (frame_end) comes after 15 s -> does not count
+    late = _poss([("A", 0, "pass", "forward"), ("A", 140, "shot", None)])
+    late.loc[1, "frame_end"] = 180
+    assert bool(add_outcomes(late, SETTINGS).loc[0, "shot_15s"]) is False
     # B wins the ball at frame 50, A shoots again at 100 -> not credited to the first possession
     out = add_outcomes(_poss([("A", 0, "possession_loss", None), ("B", 50, "possession_loss", None),
                               ("A", 100, "shot", None)]), SETTINGS)
@@ -86,7 +90,7 @@ TABLE = resolve("data/aggregates") / "possessions.parquet"
 @pytest.mark.skipif(not TABLE.exists(), reason="run scripts/build_table.py first")
 def test_built_table_matches_schema():
     t = pd.read_parquet(TABLE)
-    expected = ID_COLUMNS + feature_columns(SETTINGS) + TREATMENT_COLUMNS + OUTCOME_COLUMNS
+    expected = ID_COLUMNS + feature_columns(SETTINGS) + SETTINGS["features"]["phase_labels"] + TREATMENT_COLUMNS + OUTCOME_COLUMNS
     if "trk_nearest_def_id" in t.columns:
         expected += SETTINGS["features"]["tracking"] + ["trk_nearest_def_id"]
     assert list(t.columns) == expected

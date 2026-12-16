@@ -1,4 +1,6 @@
 # Coach philosophies: how much each goal matters. Chosen by judgement, NOT learned from data.
+# options_tight_end is left out: SkillCorner gives no value for 28% of held but 2% of pressed
+# cases, and the sign of its effect flips with how those are filled in.
 # Weights are relative (they are divided by their sum).
 Gegenpress:
   regain_5s: 4
@@ -12,7 +14,6 @@ Balanced:
   loses_ball: 1
   forced_back_or_long: 1
   pushed_wide: 1
-  options_tight_end: 1
   epv_delta: 1
   shot_15s: 1
   dangerous_pass: 1
@@ -25,6 +26,5 @@ Compact:
 Stop-the-build-up:
   forced_back_or_long: 3
   pushed_wide: 2
-  options_tight_end: 2
   dangerous_pass: 1
   regain_5s: 1

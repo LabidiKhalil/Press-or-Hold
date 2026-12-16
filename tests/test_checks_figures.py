@@ -32,7 +32,7 @@ def test_backups_use_their_own_treatment_and_small_groups_are_skipped():
     t, S = _table_and_settings()
     t = t.assign(pressed_within_2s=t["pressed"], pressed_excl_other=~t["pressed"])
     out = backups(t, S)
-    assert set(out) == {"pressed_within_2s", "pressed_excl_other", "trim_0.10", "no_phase_labels"}
+    assert set(out) == {"pressed_within_2s", "pressed_excl_other", "trim_0.10", "with_phase_labels"}
     flipped = out["pressed_excl_other"]["ate"]["regain_5s"]["effect"]
     assert flipped < 0 < out["pressed_within_2s"]["ate"]["regain_5s"]["effect"]
     scores = run_aipw(t, S)

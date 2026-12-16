@@ -52,7 +52,10 @@ features:
   tracking: [trk_nearest_def_dist, trk_def_within_10m, trk_att_within_10m, trk_def_goal_side,
              trk_def_length, trk_def_width]
   categorical: [third, channel, start_type, received_from, pass_range_received, role,
-                defending_phase, organised_defense, game_state]
+                game_state]
+  # NOT model inputs: SkillCorner sets these from what happens AFTER the reception (leak).
+  # Kept in the table for description and for one comparison run.
+  phase_labels: [defending_phase, organised_defense]
 
 # Columns that ARE the press. They must never be model features (leakage).
 banned_feature_prefixes:

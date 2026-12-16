@@ -15,14 +15,14 @@ S = load_settings()
 
 def _table(extra=()):
     cols = S["features"]["numeric"] + S["features"]["categorical"] + S["features"]["team"]
-    cols += S["features"]["tracking"] + list(extra)
+    cols += S["features"]["tracking"] + S["features"]["phase_labels"] + list(extra)
     return pd.DataFrame({c: [1] for c in cols})
 
 
 def test_features_never_overlap_treatment_outcomes_or_event_ids():
     features = set(feature_list(_table(), S, tracking=True))
     not_allowed = set(TREATMENT_COLUMNS) | set(OUTCOME_COLUMNS) | (set(ID_COLUMNS) - set(S["features"]["team"]))
-    not_allowed |= {"high_pass", "trk_nearest_def_id"}
+    not_allowed |= {"high_pass", "trk_nearest_def_id", "defending_phase", "organised_defense"}
     assert not features & not_allowed
     assert not [f for f in features if f.startswith(tuple(S["banned_feature_prefixes"]))]
 

@@ -20,5 +20,5 @@ def make_table(n=6000, matches=20, seed=42) -> pd.DataFrame:
 
 
 def make_settings(S: dict) -> dict:
-    features = {"numeric": ["x"], "categorical": [], "team": [], "tracking": []}
+    features = {"numeric": ["x"], "categorical": [], "team": [], "tracking": [], "phase_labels": []}
     return {**S, "features": features, "goals": {"regain_5s": 1}}

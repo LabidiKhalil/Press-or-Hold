@@ -41,16 +41,15 @@ def backups(table: pd.DataFrame, settings: dict) -> dict:
     runs = {"pressed_within_2s": {"treatment": "pressed_within_2s"},
             "pressed_excl_other": {"treatment": "pressed_excl_other"},
             "trim_0.10": {"trim": [0.10, 0.90]},
-            # SkillCorner's phase labels cover a time window that can include what happened
-            # AFTER the reception (possible leak). Show the effects without them.
-            "no_phase_labels": {}}
+            # What the answer would be WITH the leaky phase labels (they describe the
+            # end of the possession). Shown to size the leak, not to be used.
+            "with_phase_labels": {}}
     out = {}
     for name, kwargs in runs.items():
         used = settings
-        if name == "no_phase_labels":
+        if name == "with_phase_labels":
             f = settings["features"]
-            drop = {"defending_phase", "organised_defense"}
-            used = {**settings, "features": {**f, "categorical": [c for c in f["categorical"] if c not in drop]}}
+            used = {**settings, "features": {**f, "categorical": f["categorical"] + f["phase_labels"]}}
         scores = run_aipw(table, used, **kwargs)
         if "treatment" in kwargs:  # count pressed / held by the definition actually used
             scores = scores.assign(pressed=scores[kwargs["treatment"]])

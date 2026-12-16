@@ -1,7 +1,7 @@
 """Tracking features at the decision snapshot.
 
 What it does: for every possession, takes the tracking frame when the ball left the
-previous player (before anyone could react to the reception) and measures the
+previous player (before the reception; a press already under way can still show here) and measures the
 situation around the receiver: nearest defender, players nearby, defenders goal-side,
 size of the defending block. Also names the nearest defender (the "responsible" player
 when the team holds).

@@ -88,7 +88,8 @@ def build_possession_table(events: pd.DataFrame, matches: pd.DataFrame, settings
     poss = _treatment(poss, events, settings)
     poss = _features(poss, matches, settings)
     poss = poss.dropna(subset=["x", "y"])  # a handful of possessions have no location
-    table = poss[ID_COLUMNS + feature_columns(settings) + TREATMENT_COLUMNS + OUTCOME_COLUMNS]
+    labels = settings["features"]["phase_labels"]   # descriptive only, never model inputs
+    table = poss[ID_COLUMNS + feature_columns(settings) + labels + TREATMENT_COLUMNS + OUTCOME_COLUMNS]
     check_no_banned(table.columns, settings)
     return table.reset_index(drop=True)
 
