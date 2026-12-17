@@ -11,7 +11,8 @@ import numpy as np
 import pandas as pd
 
 
-def decision_frames(poss: pd.DataFrame, settings: dict) -> pd.Series:
+def decision_frames(poss: pd.DataFrame, settings: dict) -> pd.DataFrame:
+    """Return decision frames and fallback flags indexed by possession row."""
     fps, clock = settings["frames_per_second"], settings["clock"]
     p = poss.sort_values("frame_start")
     prev_end = p["frame_end"].shift(1)

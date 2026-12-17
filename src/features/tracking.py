@@ -69,7 +69,8 @@ def match_features(match_dir: Path, match_id: int, poss: pd.DataFrame, settings:
            "gk": {p["id"] for p in mj["players"] if (p.get("player_role") or {}).get("acronym") == "GK"},
            "home": mj["home_team"]["id"], "sides": mj["home_team_side"],
            "length": mj["pitch_length"], "width": mj["pitch_width"]}
-    snap = decision_frames(poss, settings)
+    """Extract decision and earlier snapshots for one match."""
+    snap = decision_frames(poss, settings)["decision_frame"]
     early = snap - int(settings["clock"]["early_seconds"] * settings["frames_per_second"])
     wanted, frames = set(snap) | set(early), {}
     with open(match_dir / f"{match_id}_tracking_extrapolated.jsonl", encoding="utf-8") as f:
