@@ -76,7 +76,7 @@ def _situations(S: dict, rng: np.random.Generator) -> pd.DataFrame:
 
 
 def build_sample(S: dict, presets: dict, weighted: list[str]) -> AppData:
-    rng = np.random.default_rng(7)
+    rng = np.random.default_rng(S["seed"])
     effects, boot = _effects(S, rng)
     decisions = make_calls(effects, boot, usable_presets(presets, weighted), S["calls"])
     sit = add_tags(_situations(S, rng), S["effects"]["triggers"], S["effects"]["line_bands"])

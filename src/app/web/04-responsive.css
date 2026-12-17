@@ -1,0 +1,113 @@
+@media(max-width:1250px){
+ .A .results{grid-template-columns:1.64fr 1fr}
+ .grid .trigger svg{display:none}
+ .find .summary{gap:16px}
+ .find .gains,.support{padding-left:16px}
+ .grid .cell .row{white-space:normal}
+ .grid .cell.Thin{padding:4px}
+ .find .filters{grid-template-columns:2.75fr 1fr 1fr 1.05fr 1fr auto}
+}
+@media(max-width:1160px){
+ .find .filters{grid-template-columns:repeat(4,1fr)}
+ .pair{grid-column:span 3}
+ .find .reset{grid-column:4;grid-row:1}
+ .find .summary{grid-template-columns:1.2fr 1fr}
+ .find .gains{border-left:0;border-top:var(--rule);grid-column:1/-1;padding:12px 0 0;grid-template-columns:1fr 2fr;align-items:center}
+ .find .gains>.small{grid-column:1;align-self:end}
+ .find .gains>.note{grid-column:1;align-self:start}
+ .find .gains .columns{grid-column:2;grid-row:1/3}
+ .A .results{grid-template-columns:1fr}
+ .grid .trigger svg{display:block}
+ .pitchBox{gap:12px}
+ .A .results .examples .map{max-width:610px}
+ .A .results .examples>.panel:nth-child(2){grid-column:auto}
+}
+@media(max-width:980px){
+ .brand{order:0}
+ header.glass{margin:8px auto 12px}
+ .wrap{width:calc(100% - 24px)}
+ .grid .trigger svg,.extra{display:none}
+ .find .gains{grid-template-columns:1fr}
+ .find .gains>.small,.find .gains>.note,.find .gains .columns{grid-column:auto;grid-row:auto}
+ .find .summary .support{padding-top:0}
+ .grid .cell .small{gap:4px}
+}
+@media(max-width:790px){
+ .A .cell{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch}
+ .grid .cell .small{justify-content:space-between}
+ .grid .cell .row{flex-wrap:wrap}
+ .find .filters{grid-template-columns:1fr 1fr}
+ .pair{grid-column:1/-1;border:0;padding:0;grid-template-columns:1fr 1fr}
+ .find .reset{grid-column:1/-1;grid-row:auto}
+ .find .summary{grid-template-columns:1fr}
+ .find .summary .support{border:0;border-top:var(--rule);padding:8px 0 0}
+ .log td{font-size:12px}
+}
+@media(max-width:620px){
+ .find .filters label,.playerLayout .filters label{grid-column:auto}
+ .find .filters{padding:12px;gap:8px}
+ .pair{grid-template-columns:1fr 1fr;gap:8px}
+ .filters select{font-size:12px;padding-right:14px;letter-spacing:-.3px}
+ .filters label:after{right:4px}
+ .filters .reset{height:32px}
+ .find .summary{padding:12px;gap:12px}
+ .A .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .grid>.small{font-size:11px;padding-left:0}
+ .grid .trigger svg{display:block}
+ .grid .trigger .warn{margin-left:8px}
+ .grid .cell .row{font-size:12px}
+ .grid .cell .small{font-size:12px}
+ .grid .cell{padding:6px 4px}
+ .grid .cell .shape{display:none}
+ .grid .cell .callName:before{content:'›› ';font-weight:800}
+ .grid .Hold .callName:before{content:'Ⅱ '}
+ .grid .Even .callName:before{content:'= '}
+ .grid .Thin .callName:before{content:'… '}
+ .situation{font-size:12px;gap:6px}
+ .metric{flex-wrap:nowrap}
+ .pitchHeading button{padding:6px 8px;font-size:12px}
+ .pitchHeading p{font-size:11px}
+ .legend{gap:10px}
+ .log td:first-child{padding-left:4px}
+ .stamp{max-width:88px;white-space:normal!important}
+ .dot:hover .stamp,.dot:focus-visible .stamp{left:10px}
+ .clipNav{gap:4px}
+ .drawer .gains .metric{flex-wrap:wrap}
+ nav button{gap:4px}
+}
+@media(max-width:365px){.pair{grid-template-columns:1fr}.filters select{font-size:12px}nav button{font-size:12px}}
+@media(prefers-reduced-motion:reduce){button:not(.dot):active{transform:none}}
+
+.filtersToggle{display:none}
+.A .grid .cell.Thin .row{letter-spacing:-.3px}
+.grid .cell .meter{flex:none}
+.grid .cell .small{gap:6px}
+@media(min-width:1251px){.grid .cell.Thin .row{font-size:11.5px}}
+@media(min-width:1161px) and (max-width:1280px){.grid .cell.Thin .row{font-size:11px}}
+@media(max-width:620px){
+ .filtersToggle{display:flex;font-size:12px;padding:4px 8px;align-self:center}
+ .find .filters:not(.expanded)>label{display:none}
+ .find .filters .reset{grid-column:2;grid-row:2;padding:4px 8px}
+ .find .summary{gap:8px}
+ .find .gains{gap:8px;padding-top:8px}
+ .find .gains .metric{margin-top:4px}
+ .find .support{gap:4px}
+ .find .pitchBox,.find .empty{grid-row:1}
+ .find .gridBox{grid-row:2}
+ .find .log{grid-row:3}
+ .log .moment td{padding:8px 4px;line-height:16px}
+ .log td .key{flex-shrink:0}
+ .log .moment td:last-child .row{flex-wrap:nowrap}
+ .log .moment button{padding:4px 0;gap:4px;border:0;background:transparent}
+ .log th,.log td .row{font-size:11px}
+ .log .moment td:first-child{padding-left:0}
+ .log .tableWrap{padding:0}
+ .log .warn{font-size:10px}
+ .log .warn{overflow-wrap:anywhere}
+ .find .metric b{font-size:16px}
+ .pitchBox .legend{gap:8px}
+}
+.Hold .gains .columns{grid-template-columns:1.1fr 1fr}
+.grid .cell.Thin .row{font-size:12px}
+@media(min-width:620px) and (max-height:820px){dialog .drawer #film{max-width:46vh}}
+@media(min-height:821px){dialog .drawer #film{max-width:min(52vh,100%)}}

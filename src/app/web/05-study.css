@@ -1,0 +1,30 @@
+.find .filters{grid-template-columns:3fr .85fr 1fr 1.04fr .9fr auto}
+.pair{grid-template-columns:1.55fr 1fr}
+.grid .trigger button{padding:0 4px;justify-content:flex-start;text-align:left;color:#fff}
+.grid .trigger button[data-active=true]{background:#454545;border-color:#adff69}
+.grid .trigger .warn{font-size:11px}
+.gridBox .row button{font-size:12px}
+.gridBox .grid .cell{min-height:40px}
+.gridBox .grid{row-gap:4px}
+.log .moment button{white-space:nowrap;min-width:84px}
+.results .dot{z-index:1}
+.map .dot:focus-visible,.map .dot:hover{z-index:7}
+.stamp{pointer-events:none}
+.drawer td,.drawer th{font-size:12px}
+.drawer #phase{min-height:18px}
+select{text-overflow:ellipsis}
+.meeting .panel h2{line-height:1.35}
+@media(min-width:1161px){
+ .find .filters{grid-template-columns:3.85fr 1fr 1.05fr 1.1fr 1fr auto;gap:8px}
+ .find .filters select{font-size:13px}
+ .A .results .examples .map{max-width:446px}
+}
+@media(max-width:1160px){.find .filters{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:790px){.find .filters,.pair{grid-template-columns:1fr 1fr}.log td,.log th{font-size:11px}}
+@media(max-width:620px){
+ .pair{grid-template-columns:1fr}
+ .pair label{grid-column:1}
+ .tableWrap .moment button{min-width:0;white-space:normal}
+ .log .moment button svg{display:none}
+ .grid .trigger button{padding:0}
+}

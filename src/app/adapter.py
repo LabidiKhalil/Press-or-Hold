@@ -23,7 +23,8 @@ AGG = "data/aggregates"
 NEEDED = {
     "scores.parquet": ["match_id", "event_id", "minute", "attacking_team_id", "defending_team_id", "player_name", "trk_x",
                        "trk_y", "third_dt", "channel_dt", "role", "start_type", "received_from", "trk_last_line_height",
-                       "status_main", "regain_5s", "ladder_advanced", "trk_nearest_def_id", "first_presser_id", "kept"],
+                       "status_main", "regain_5s", "ladder_advanced", "trk_nearest_def_id", "first_presser_id", "kept",
+                       "period", "player_id", "decision_frame", "frame_start", "decision_fallback", "shot_15s"],
     "decisions.parquet": ["preset", "cell", "level", "score", "lo", "hi", "n_pressed", "n_held", "label"],
     "effects.parquet": ["level", "cell", "goal", "effect", "lo", "hi", "sign", "sd", "benefit", "benefit_lo", "benefit_hi",
                         "n_pressed", "n_held", "player_id", "player_name"],
@@ -50,7 +51,8 @@ def _problems() -> list[str]:
 
 def _team_names(S: dict) -> tuple[dict[int, str], pd.DataFrame | None]:
     """Team names and dates come from SkillCorner's matches.json, which the saved tables do not carry."""
-    for folder in [os.environ.get("XPRESS_OPENDATA", ""), str(resolve(S["data"]["dir"]))]:
+    for folder in [os.environ.get("XPRESS_OPENDATA", ""), str(resolve(AGG)), str(resolve(S["data"]["dir"])),
+                   str(resolve("../opendata/data"))]:
         path = Path(folder) / "matches.json"
         if folder and path.exists():
             raw = json.loads(path.read_text(encoding="utf-8"))
@@ -84,8 +86,7 @@ def _connected(S: dict, presets: dict) -> AppData:
                                 zip(pairs.index, pairs["attacking_team_id"])])
     pl = effects[effects["level"] == "player"].drop_duplicates("player_id")
     stamp = lambda n: datetime.fromtimestamp(_saved(n).stat().st_mtime).strftime("%Y-%m-%d %H:%M")  # noqa: E731
-    notes = ["decisions.parquet holds one call per preset x CELL (a kind of situation), not per event: each event's call is "
-             "looked up from the most specific matching cell with enough evidence.",
+    notes = ["Calls refer to the selected group, including when evidence is insufficient.",
              "Defender names come from the player effect rows; other ids show as 'Player <id>'.",
              "Pressed/held counts are event data; calls, ranges and effects are model output."]
     if not names:
