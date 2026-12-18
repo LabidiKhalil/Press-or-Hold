@@ -1,0 +1,45 @@
+// Guided flow: Home -> Setup -> Match plan (find) -> Review (meeting, player), plus Evidence.
+// page numbers: 0 Match plan, 1 Team meeting, 2 Player review, 3 Evidence, 4 Home, 5 Setup.
+// Every number comes from the saved study packet; nothing here is typed in by hand.
+const steps=[[4,'Home'],[5,'Setup'],[0,'Match plan'],[1,'Review']]
+function navHtml(){
+ const on=id=>page===id||(id===1&&page===2)
+ return `<ol class="steps">${steps.map(([id,t],n)=>`<li>${btn('tab',`<span class="step" aria-hidden="true">${n+1}</span>${t}`,'',
+  `data-id="${id===1&&page===2?2:id}" ${on(id)?'aria-current="step"':''}`)}</li>`).join('')}</ol>
+ ${btn('tab',icon('evidence',17)+'Evidence','evidenceTab',`data-id="3" ${page===3?'aria-current="page"':''}`)}`
+}
+const reviewTabs=()=>`<div class="subtabs row" role="group" aria-label="Review views">${[[1,'Team meeting'],[2,'Player review']]
+ .map(([id,t])=>btn('tab',t,'',`data-id="${id}" aria-pressed="${page===id}"`)).join('')}</div>`
+const findingRows=[['ladder_advanced','Attacks moving 10 m forward or shooting'],['regain_10s','Ball won back within 10 s'],['regain_2s','Ball won back within 2 s']]
+const finding='Closing down stops attacks. It rarely wins the ball straight away.'
+function findingCard(){
+ const o=study.effects.overall||{},vals=findingRows.map(([k])=>o[k]||[])
+ const scale=1.15*Math.max(.05,...vals.flatMap(r=>r.slice(0,3).filter(Number.isFinite).map(Math.abs)))
+ const at=n=>(50+50*n/scale).toFixed(1)+'%'
+ const bar=([v,lo,hi])=>[v,lo,hi].every(Number.isFinite)?`<div class="range ${clear(lo,hi)?'isClear':''}" aria-hidden="true">
+  <span class="span" style="left:${at(lo)};right:calc(100% - ${at(hi)})"></span><span class="dot" style="left:${at(v)}"></span></div>`:''
+ return `<section class="panel finding flow" aria-labelledby="findingTitle"><span class="eyebrow">Main finding · all receptions · pressing compared with holding</span>
+ <h2 id="findingTitle" class="heading-4">${finding}</h2>
+ <div class="findingRows">${findingRows.map(([k,t],i)=>`<div class="findingRow"><span>${t}</span><b>${per100(...vals[i].slice(0,3))}</b>${bar(vals[i])}</div>`).join('')}</div>
+ <div class="rangeKey" aria-hidden="true"><span>Fewer</span><span>0</span><span>More</span></div>
+ <p class="note">${callsLine()}</p>${study.notes.map(n=>`<p class="warn">${escapeText(n)}</p>`).join('')}</section>`
+}
+function home(){
+ const teams=new Set(games.map(g=>g[1])).size,fairN=Object.values(study.balance).filter(b=>b[1]).length
+ const tiles=[[num(events.length),'receptions'],[games.length/2+' matches',teams+' teams'],[study.sample?'—':fairN,'fair situations get a call'],['Adjusted estimate','not proof']]
+ main.innerHTML=`<div class="home stack"><div class="hero flow"><span class="eyebrow">Press or hold · A-League 2024/25</span>
+ <h1 class="heading-2">The pass is on its way. Close down the receiver, or hold shape?</h1>
+ <p class="lead">xPress compares ${num(events.length)} receptions from ${games.length/2} matches where the defending team either closed down the receiver or held its shape. It shows what tended to happen next, adjusted for the situation.</p>
+ <div class="row actions">${btn('tab','Plan a match '+icon('right'),'primary','data-id="5"')}${btn('tab','See the evidence','link','data-id="3"')}</div></div>
+ ${study.sample?'<section class="panel"><p class="warn">Sample data: fictional practice examples, no findings.</p></section>':findingCard()}
+ <div class="tiles">${tiles.map(([a,b])=>`<div class="tile"><b>${a}</b><span>${b}</span></div>`).join('')}</div>
+ <p class="note rule">Only completed receptions are counted. Coach instructions and fatigue are not in the data. Source: SkillCorner open data.</p></div>`
+}
+function strip(){
+ if(study.sample)return ''
+ const [v,lo,hi]=study.effects.overall?.ladder_advanced||[]
+ return `<p class="strip"><b>Main finding:</b> closing down stops attacks (${per100(v,lo,hi,false)} attacks moving 10 m forward or shooting). It rarely wins the ball straight away. ${btn('tab','Details','link','data-id="4"')}</p>`
+}
+function setup(){
+ main.innerHTML=`<div class="setup stack"><h1 class="heading-3">Set up your match</h1>${btn('tab','Build match plan '+icon('right'),'primary','data-id="0"')}</div>`
+}

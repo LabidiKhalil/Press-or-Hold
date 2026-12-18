@@ -8,7 +8,7 @@ button:disabled{opacity:.55;cursor:default}
 button,.row,.between,.tags,nav,.legend,.brand{display:flex;align-items:center;gap:8px}
 button{justify-content:center;font-weight:600}
 button:active{border-color:white}
-button.primary,button[aria-current=page],button[aria-pressed=true]{background:var(--accent);color:var(--ink);border-color:transparent}
+button.primary,button[aria-current],button[aria-pressed=true]{background:var(--accent);color:var(--ink);border-color:transparent}
 .primary:hover,[aria-current]:hover,[aria-pressed=true]:hover{filter:brightness(1.09)}
 :focus-visible{outline:3px solid white;outline-offset:3px;z-index:3}
 select{display:block;width:100%;padding:8px;background:#282828;color:white;font-weight:500;font-size:14px}

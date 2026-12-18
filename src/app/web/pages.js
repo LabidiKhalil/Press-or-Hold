@@ -1,10 +1,12 @@
 // Meeting hides the group comparison and event outcomes until the vote.
 // Player review links by nearest defender at decision time in both arms.
 function meeting(){
+ const list=visible()
+ if(!list.some(m=>m.key===moment)){cell=selectedCell();moment=(list.find(m=>belongs(m,cell))||list[0])?.key}  // Review can open before Match plan
  const m=events[moment]
- if(!m){main.innerHTML=title('Team meeting','')+'<section class="panel empty">No moments match. Return to Find to change the filters.</section>';return}
+ if(!m){main.innerHTML=reviewTabs()+title('Team meeting','')+'<section class="panel empty">No moments match. Return to Match plan to change the filters.</section>';return}
  const id=eventCell(m)
- main.innerHTML=title('Team meeting',timing)+`<div class="meeting"><section class="panel">
+ main.innerHTML=reviewTabs()+title('Team meeting',timing)+`<div class="meeting"><section class="panel">
  <div class="between"><h2>${matches[f.match]} · ${m.time}</h2>${btn('next','Next moment '+icon('right'))}</div>
  ${movie(m,!revealed)}
  <div class="between"><b>${m.tags.map(trigger).join(' · ')||'Other'} · ${third(m.third)} third</b><span class="small">${m.line+' line'} · ${presets[f.preset]}</span></div>
@@ -28,7 +30,7 @@ function playerPage(){
  const who=players[player],list=playerRows(),n=list.length,p=list.filter(m=>!m.action).length
  const [v,lo,hi,a,b]=study.playerRanges[who.who]||[null,null,null,0,0]
  const limited=n<study.rules.min_cases||Math.min(a,b)<study.rules.min_cases||[v,lo,hi].includes(null)
- main.innerHTML=title('Player review',disclaimer)+`<div class="playerLayout">
+ main.innerHTML=reviewTabs()+title('Player review',disclaimer)+`<div class="playerLayout">
  <div class="stack"><div class="filters glass columns">${select('player','Nearest defender',players.map(m=>m.person),player)}${select('height','Line height',heights,f.height,'All lines') }${select('match','Match',matches,f.match)}</div>
  <section class="panel flow"><span class="eyebrow">Nearest at the decision · team actions</span><h2 class="big">${who.person} · ${n} moments</h2>
  <div class="counts"><span class="Press" style="width:${100*p/(n||1)}%"></span><span class="Hold" style="width:${100*(n-p)/(n||1)}%"></span></div>

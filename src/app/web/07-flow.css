@@ -1,0 +1,34 @@
+/* Guided flow: nav steps, Home, Setup, Match plan strip. Flat: no gradients, blur or glow. */
+nav{flex:1;justify-content:space-between;gap:8px}
+.steps{display:flex;gap:4px;margin:0;padding:0;list-style:none;flex-wrap:wrap}
+.step{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid currentColor;font-size:12px}
+nav button[aria-current]{background:var(--press);color:var(--ink)}
+.subtabs{gap:8px;padding-top:24px}
+button.link{background:none;border-color:transparent;color:var(--text);text-decoration:underline;text-underline-offset:4px;padding:8px 4px}
+button.link:hover{color:var(--press);background:none}
+.home{padding:32px 0 48px;max-width:960px;margin:auto}
+.hero{gap:16px;max-width:760px}
+.lead{font-size:18px;line-height:1.5;color:var(--sub)}
+.actions{gap:16px;margin-top:8px}
+.actions .primary{padding:12px 24px;font-size:16px}
+.finding{gap:16px}
+.findingRows{display:grid;gap:12px}
+.findingRow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.2fr);gap:16px;align-items:center}
+.findingRow b{white-space:nowrap}
+.range{position:relative;height:24px}
+.range:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--sub)}
+.range .span{position:absolute;top:9px;height:6px;border-radius:4px;background:var(--even)}
+.range .dot{position:absolute;top:6px;width:12px;height:12px;border-radius:50%;background:var(--even);transform:translateX(-50%)}
+.range.isClear .span,.range.isClear .dot{background:var(--press)}
+.rangeKey{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:12px;color:var(--sub);margin-left:calc(56.5% + 16px)}
+.rangeKey span:nth-child(2){text-align:center}.rangeKey span:last-child{text-align:right}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tile{display:grid;gap:4px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--solid)}
+.tile b{font-size:20px}.tile span{font-size:12px;color:var(--sub)}
+.strip{font-size:14px;padding:8px 16px;border:1px solid var(--line);border-radius:12px;background:var(--solid);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.strip .link{padding:0 4px;min-height:24px}
+@media(max-width:760px){
+ .findingRow{grid-template-columns:1fr auto}.findingRow .range{grid-column:1/-1}
+ .rangeKey{margin-left:0}
+ .tiles{grid-template-columns:1fr 1fr}
+}

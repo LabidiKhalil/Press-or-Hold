@@ -10,7 +10,7 @@ from src.app.adapter import load_app_data
 from src.app.workspace import packed
 
 WEB = Path(__file__).parent / "web"
-SCRIPTS = ("state", "calls", "grid", "replay", "pages", "events")
+SCRIPTS = ("state", "calls", "grid", "replay", "pages", "flow", "events")
 
 
 def document(source: str = "auto", *, external: bool = False) -> str:

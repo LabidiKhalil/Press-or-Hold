@@ -92,19 +92,9 @@ function callsLine(){
  if(ok.join()==='overall,third|middle_third')return 'Calls are given only where pressed and held moments were comparable before the pass: overall and receptions in midfield. Other situations are shown as clips for discussion.'
  return `Calls are given only where pressed and held moments were comparable before the pass: ${ok.map(context).join(', ')||'no situation'}. Other situations are shown as clips for discussion.`
 }
-function banner(){
- if(study.sample)return ''
- const o=study.effects.overall||{},b=Object.values(study.balance)
- const rows=[['ladder_advanced','Attacks moving 10 m forward or shooting'],['regain_10s','Ball won back within 10 s'],['regain_2s','Ball won back within 2 s']]
- return `<section class="banner panel" aria-label="Main finding"><h2>Closing down stops attacks. It rarely wins the ball straight away.</h2>
- <div class="bannerRows">${rows.map(([k,t])=>{const [v,lo,hi]=o[k]||[];return `<div><span>${t}</span><b>${per100(v,lo,hi)}</b></div>`}).join('')}</div>
- <p class="note">Adjusted estimate from ${games.length/2} A-League matches, not proof. Only passes that reached the receiver are counted.</p>
- <p class="note">${callsLine()}</p>
- ${study.notes.map(n=>`<p class="warn">${escapeText(n)}</p>`).join('')}</section>`
-}
 function title(name,sub){return `<div class="title between"><h1>${name}</h1><p>${sub}</p></div>`}
 function find(){
- cell=selectedCell();main.innerHTML=`<div class="find stack">${banner()}${filters()}${card(cell,null,true)}
+ cell=selectedCell();main.innerHTML=`<div class="find stack">${strip()}${filters()}${card(cell,null,true)}
  <div class="results">${grid()}<section class="examples stack"></section></div></div>
  <p class="note rule" style="margin-top:24px">Match and team action filter the examples. The grid always compares both actions. Thirds are measured from our goal.</p>`
  update(false)

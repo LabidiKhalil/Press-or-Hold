@@ -2,7 +2,6 @@
 // Data sent by Python is JSON. Escape names before inserting them in any markup.
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)]
 const main=$('main'), dialog=$('dialog'), reduced=matchMedia('(prefers-reduced-motion: reduce)')
-const tabs=['Find','Team meeting','Player review','Evidence']
 
 const escapeText=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const thirds=['Defensive','Middle','Attacking']
@@ -34,7 +33,7 @@ const btn=(a,t,c='',props='')=>`<button data-act="${a}" class="${c}" ${props}>${
 const select=(key,label,options,value,all='')=>`<label>${label}<select id="${key}">${all?`<option value="-1">${all}</option>`:''}${options.map((t,i)=>`<option value="${i}" ${value===i?'selected':''}>${t}</option>`).join('')}</select></label>`
 
 let study, matches, heights, presets, stamp, games, events, player, players
-let page=0, vote=-1, revealed=false, moment, cell, axis='third'
+let page=4, vote=-1, revealed=false, moment, cell, axis='third'
 // Opens on Middle third · all triggers: a group that passes the balance check.
 const start={match:0,preset:1,third:1,trigger:-1,height:-1,action:-1}
 let f={...start}

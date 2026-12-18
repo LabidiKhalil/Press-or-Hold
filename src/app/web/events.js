@@ -1,7 +1,7 @@
 function render(){
  request++;stop()
- $('nav').innerHTML=tabs.map((t,i)=>btn('tab',icon(['search','meeting','player','evidence'][i],17)+t,'',`data-id="${i}" ${page===i?'aria-current="page"':''}`)).join('')
- ;[find,meeting,playerPage,evidence][page]()
+ $('nav').innerHTML=navHtml()
+ ;[find,meeting,playerPage,evidence,home,setup][page]()
 }
 document.addEventListener('change',e=>{
  const el=e.target
