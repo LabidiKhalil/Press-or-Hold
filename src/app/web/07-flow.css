@@ -18,19 +18,16 @@ button.link:hover{color:var(--press);background:none}
 .range{position:relative;height:24px}
 .range:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--sub)}
 .range .span{position:absolute;top:9px;height:6px;border-radius:4px;background:var(--even)}
-.range .dot{position:absolute;top:6px;width:12px;height:12px;border-radius:50%;background:var(--even);transform:translateX(-50%)}
+.range .dot{position:absolute;top:4px;width:4px;height:16px;border-radius:2px;background:var(--even);transform:translateX(-50%)}
+.range .dot:before{content:none}  /* the map marker square from .dot would hide short ranges */
 .range.isClear .span,.range.isClear .dot{background:var(--press)}
 .rangeKey{display:grid;grid-template-columns:1fr 1fr 1fr;font-size:12px;color:var(--sub)}
 .rangeKey span:nth-child(2){text-align:center}.rangeKey span:last-child{text-align:right}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.tile{display:grid;gap:4px;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--solid)}
-.tile b{font-size:20px}.tile span{font-size:12px;color:var(--sub)}
 .strip{font-size:14px;padding:8px 16px;border:1px solid var(--line);border-radius:12px;background:var(--solid);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
 .strip .link{padding:0 4px;min-height:24px}
 @media(max-width:760px){
  .findingRow{grid-template-columns:1fr auto}.findingRow .range{grid-column:1/-1}
  .findingRow .rangeKey{grid-column:1/-1}
- .tiles{grid-template-columns:1fr 1fr}
 }
 .setup{padding:32px 0 48px;max-width:960px;margin:auto}
 .pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}

@@ -25,14 +25,12 @@ function findingCard(){
  <p class="note">${callsLine()}</p>${study.notes.map(n=>`<p class="warn">${escapeText(n)}</p>`).join('')}</section>`
 }
 function home(){
- const teams=new Set(games.map(g=>g[1])).size,fairN=Object.values(study.balance).filter(b=>b[1]).length
- const tiles=[[num(events.length),'receptions'],[games.length/2+' matches',teams+' teams'],[study.sample?'—':fairN,'fair situations get a call'],['Adjusted estimate','not proof']]
- main.innerHTML=`<div class="home stack"><div class="hero flow"><span class="eyebrow">Press or hold · A-League 2024/25</span>
- <h1 class="heading-3">The pass is on its way. Close down the receiver, or hold shape?</h1>
- <p class="lead body-2">xPress compares ${num(events.length)} receptions from ${games.length/2} matches where the defending team either closed down the receiver or held its shape. It shows what tended to happen next, adjusted for the situation.</p>
+ main.innerHTML=`<div class="home stack"><div class="hero flow">${heroBg()}<span class="eyebrow">Press or hold · A-League 2024/25</span>
+ <h1 class="heading-3">The pass is on its way.<br>Close down the receiver, or hold shape?</h1>
+ <p class="lead body-2">Every time an opponent receives the ball, a defender has a second to decide: step out and press, or stay in position and protect the space behind.</p>
  <div class="row actions">${btn('tab','Plan a match '+icon('right'),'primary','data-id="5"')}${btn('tab','See the evidence','link','data-id="3"')}</div></div>
+ ${explainer()}${compareSteps()}
  ${study.sample?'<section class="panel"><p class="warn">Sample data: fictional practice examples, no findings.</p></section>':findingCard()}
- <div class="tiles">${tiles.map(([a,b])=>`<div class="tile"><b>${a}</b><span>${b}</span></div>`).join('')}</div>
  <p class="note rule">Only completed receptions are counted. Coach instructions and fatigue are not in the data. Source: SkillCorner open data.</p></div>`
 }
 function strip(){

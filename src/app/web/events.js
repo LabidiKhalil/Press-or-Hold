@@ -39,6 +39,8 @@ document.addEventListener('click',e=>{
   $('.gridBox').outerHTML=grid();update();$(`[data-mode="${axis}"]`).focus({preventScroll:true});break
  case 'style':
   f.preset=+id;$$('[data-act=style]').forEach((b,i)=>b.setAttribute('aria-pressed',f.preset===i));break
+ case 'exMode':exPlay(el.dataset.mode);break
+ case 'exReplay':exPlay();break
  case 'trigger':choose(+el.dataset.i);break
  case 'cell':choose(+el.dataset.i,+el.dataset.j);break
  case 'call':pickCall(id,+el.dataset.j);break

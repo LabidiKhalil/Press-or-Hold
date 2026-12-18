@@ -22,8 +22,7 @@ button.primary:hover,nav button[aria-current]:hover{filter:none;background:#6bff
 /* Nested radius: inner = outer - gap. Panels 24 outer, 16 padding -> 8 inner; header and strip 16 outer, 8 gap -> 8 inner. */
 header.glass,.strip{border-radius:16px}
 header.glass{padding:8px 16px}
-.panel,.tile,.glass:not(header):not(dialog){border-radius:24px}
-.tile{padding:16px}
+.panel,.glass:not(header):not(dialog){border-radius:24px}
 nav button,.steps button,button.styleCard,.coach,.event,.callChip,.chip,.cell,button,select{border-radius:8px}
 @media(max-width:620px){.panel,.glass:not(header):not(dialog){border-radius:20px}}
 /* Readable jersey numbers on small screens (SVG user units). */
