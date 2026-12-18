@@ -65,3 +65,10 @@ function setup(){
  <p class="note">The style changes how outcomes are weighed. It never changes the data.</p></section>
  <div class="row">${btn('tab','Build match plan '+icon('right'),'primary','data-id="0"')}</div></div>`
 }
+const planTitle=()=>{const [,,team,opp]=games[f.match];return team+' vs '+opp+' · '+presets[f.preset]}
+function planHead(){
+ const [v,lo,hi]=study.effects.overall?.ladder_advanced||[],example=per100(v,lo,hi,false)
+ const guide=example.includes(' in 100')?`${example} = out of every 100 receptions like this, compared with holding shape. `:''
+ return `<div class="planHead flow"><div class="row"><h1 class="heading-4">${escapeText(planTitle())}</h1>${btn('tab','Change','link','data-id="5"')}</div>
+ <p class="note"><b>How to read this:</b> ${guide}Clear = the whole 95% range is on one side of zero.</p></div>`
+}

@@ -94,7 +94,7 @@ function callsLine(){
 }
 function title(name,sub){return `<div class="title between"><h1>${name}</h1><p>${sub}</p></div>`}
 function find(){
- cell=selectedCell();main.innerHTML=`<div class="find stack">${strip()}${filters()}${card(cell,null,true)}
+ cell=selectedCell();main.innerHTML=`<div class="find stack">${planHead()}${strip()}${filters()}${card(cell,null,true)}
  <div class="results">${grid()}<section class="examples stack"></section></div></div>
  <p class="note rule" style="margin-top:24px">Match and team action filter the examples. The grid always compares both actions. Thirds are measured from our goal.</p>`
  update(false)
@@ -105,6 +105,7 @@ function update(fade=true){
  cell=selectedCell()
  moment=(list.find(m=>belongs(m,cell))||list[0])?.key
  updateGrid()
+ $('.planHead h1').textContent=planTitle()
  $$('.callChip').forEach(el=>el.setAttribute('aria-pressed',el.dataset.id===cell))
  card(cell,$('.summary'),true)
  $('.examples').innerHTML=examples(list)
