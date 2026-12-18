@@ -1,0 +1,67 @@
+// Guided flow: Home -> Setup -> Match plan (find) -> Review (meeting, player), plus Evidence.
+// page numbers: 0 Match plan, 1 Team meeting, 2 Player review, 3 Evidence, 4 Home, 5 Setup.
+// Every number comes from the saved study packet; nothing here is typed in by hand.
+const steps=[[4,'Home'],[5,'Setup'],[0,'Match plan'],[1,'Review']]
+function navHtml(){
+ const on=id=>page===id||(id===1&&page===2)
+ return `<ol class="steps">${steps.map(([id,t],n)=>`<li>${btn('tab',`<span class="step" aria-hidden="true">${n+1}</span>${t}`,'',
+  `data-id="${id===1&&page===2?2:id}" ${on(id)?'aria-current="step"':''}`)}</li>`).join('')}</ol>
+ ${btn('tab',icon('evidence',17)+'Evidence','evidenceTab',`data-id="3" ${page===3?'aria-current="page"':''}`)}`
+}
+const reviewTabs=()=>`<div class="subtabs row" role="group" aria-label="Review views">${[[1,'Team meeting'],[2,'Player review']]
+ .map(([id,t])=>btn('tab',t,'',`data-id="${id}" aria-pressed="${page===id}"`)).join('')}</div>`
+// Home: what pressing and holding are, what xPress does, one finding in words. Numbers come from the saved study.
+function home(){
+ const [v,,hi]=study.effects.overall?.ladder_advanced||[]
+ const one=!study.sample&&hi<0?` About ${Math.round(-v*100)} fewer in 100 attacks get through.`:''
+ main.innerHTML=`<div class="home"><div class="hero flow">
+ <h1>The pass is on its way.<br>Step out, or hold your shape?</h1>
+ <p class="lead">Pressing means a defender closes down the player receiving the ball, to take away time and space. Holding shape means staying in position to protect the space behind.</p>
+ <p class="lead">xPress compares thousands of real moments from A-League tracking data and shows what tended to happen next, adjusted for the situation.</p>
+ ${study.sample?'<p class="warn">Sample data: fictional practice examples, no findings.</p>':`<p class="finding">Closing down tends to stop attacks moving forward. It rarely wins the ball straight away.${one}</p>`}
+ <div class="row actions">${btn('tab','Plan a match','primary','data-id="5"')}${btn('tab','How it works','link','data-id="3"')}</div>
+ <p class="note">Built on ${games.length/2} matches of SkillCorner open data. An adjusted estimate, not proof.</p></div>
+ ${explainer()}</div>`
+}
+// Setup writes straight into f.match (a games row: our team defending vs that opponent) and f.preset.
+const styles={'Gegenpress':'Win it back fast, high up the pitch.','Balanced':'Every outcome counts the same.',
+ 'Compact':'Protect the box first.','Stop-the-build-up':'Force them back or long.'}
+function weighsMost(p){
+ const w=Object.entries(study.weights[p]||{}).filter(([,v])=>v>0),top=Math.max(...w.map(([,v])=>v))
+ const best=w.filter(([,v])=>v>=top-1e-9).map(([k])=>outcomes[k])
+ return best.length===w.length&&w.length>1?'all outcomes equally':best.join(', ')
+}
+const pick=(key,label,pairs,value)=>`<label>${label}<select id="${key}">${pairs.map(([v,t])=>`<option value="${v}" ${v===value?'selected':''}>${t}</option>`).join('')}</select></label>`
+function setup(){
+ const [,,team,opp]=games[f.match],gameOf=(t,o)=>games.findIndex(g=>g[2]===t&&g[3]===o)
+ const rivals=t=>[...new Set(games.filter(g=>g[2]===t).map(g=>g[3]))].sort()
+ const teams=[...new Set(games.map(g=>g[2]))].sort()
+ const count=o=>games.filter(g=>g[2]===team&&g[3]===o).length
+ const fixtures=games.map((g,i)=>[g,i]).filter(([g])=>g[2]===team&&g[3]===opp)
+ const own=teams.map(t=>[gameOf(t,rivals(t)[0]),escapeText(t)]),them=rivals(team).map(o=>[gameOf(team,o),escapeText(o)+', '+count(o)+(count(o)>1?' matches':' match')])
+ const style=presets.map((p,i)=>btn('style',`<b>${p}</b><span>${styles[p]||''}</span><small>Weighs most: ${weighsMost(p)}</small>`,'styleCard',`data-id="${i}" aria-pressed="${f.preset===i}"`)).join('')
+ main.innerHTML=`<div class="setup stack"><h1>Set up your match</h1>
+ <section class="panel flow"><h2>Who are you playing?</h2><div class="pairs">${pick('team','Your team',own,gameOf(team,rivals(team)[0]))}
+ ${pick('opp','Opponent',them,gameOf(team,opp))}${fixtures.length>1?pick('fixture','Fixture',fixtures.map(([g,i])=>[i,g[4]]),f.match):''}</div>
+ <p class="note">Clips come from your matches against this opponent. Calls come from the whole league: no team has enough matches for its own estimate.</p></section>
+ <section class="panel flow"><h2>How do you want to defend?</h2><div class="styles" role="group" aria-label="Coaching style">${style}</div>
+ <p class="note">The style changes how outcomes are weighed. It never changes the data.</p></section>
+ <div class="row">${btn('tab','Build match plan','primary','data-id="0"')}</div></div>`
+}
+const planTitle=()=>{const [,,team,opp]=games[f.match];return team+' vs '+opp+', '+presets[f.preset]}
+function planHead(){
+ const [v,lo,hi]=study.effects.overall?.ladder_advanced||[],example=per100(v,lo,hi,false)
+ const guide=!study.sample&&example.includes(' in 100')?`${example} = out of every 100 receptions like this, compared with holding shape. `:''
+ return `<div class="planHead flow"><div class="row"><h1 class="heading-5">${escapeText(planTitle())}</h1>${btn('tab','Change','link','data-id="5"')}</div>
+ <p class="note"><b>How to read this:</b> ${guide}Clear = the whole 95% range is on one side of zero.</p></div>`
+}
+// Coaching notes: football text from configs/playbook.yaml. Shown apart from the evidence; never changes a number.
+function coachNote(id){
+ const key=id.split('|').find(k=>study.triggers.includes(k)),n=study.playbook?.[key]
+ if(!n)return ''
+ return `<aside class="coach flow" aria-label="Coaching note"><div class="between"><span class="caption-5">Coaching note, ${escapeText(n.name)}</span><span class="caption-3">${escapeText(n.status||'')}</span></div>
+ <p class="body-4">${escapeText(n.football)} <b>Risk:</b> ${escapeText(n.risk)}</p>
+ <p class="body-6"><b>Watch:</b> ${(n.watch||[]).map(escapeText).join(', ')}</p>
+ <p class="body-4"><b>Ask:</b> ${escapeText(n.meeting_question)}</p>
+ <p class="note">Coaching notes are football knowledge, not results from the data.</p></aside>`
+}

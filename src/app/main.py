@@ -10,7 +10,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from src.app.document import WEB, document
-from src.app.workspace import AGG
+from src.app.workspace import AGG, PLAYBOOK
 
 st.set_page_config(page_title="xPress · Press or Hold", layout="wide")
 st.html("""<style>
@@ -26,7 +26,7 @@ def render(source: str, revision: tuple) -> str:
     return document(source)
 
 
-files = [*AGG.glob("*.*"), *AGG.glob("replays/*.gz"), *WEB.glob("*")]
+files = [*AGG.glob("*.*"), *AGG.glob("replays/*.gz"), *WEB.glob("*"), *PLAYBOOK.parent.glob(PLAYBOOK.name)]  # playbook edits refresh too
 revision = tuple(sorted((p.name, p.stat().st_mtime_ns) for p in files))
 source = "sample" if st.query_params.get("sample") == "1" else "auto"
 st.iframe(render(source, revision), height=800, alt="xPress football analysis workspace")

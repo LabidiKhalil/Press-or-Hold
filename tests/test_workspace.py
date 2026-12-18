@@ -48,3 +48,13 @@ def test_sample_has_no_real_replays_or_names(tmp_path):
     html = document("sample")
     assert "SAMPLE DATA, NOT RESULTS" in html and "/*APP*/" not in html
     assert "SAMPLE DATA, NOT RESULTS" in document(external=True)
+
+
+def test_balance_passes_through_and_missing_file_fails_safe(tmp_path):
+    from src.app.workspace import _balance
+    table, notes = _balance(tmp_path)
+    assert table == {} and "missing" in notes[0]      # browser treats every group as failing
+    (tmp_path / "balance.csv").write_text("cell,n_pressed,n_held,max_smd,worst_feature,passes\n"
+                                          "overall,100,90,0.08,x,True\ntrigger|goal_kick,5,9,1.1,x,False\n")
+    table, notes = _balance(tmp_path)
+    assert table == {"overall": [0.08, True], "trigger|goal_kick": [1.1, False]} and not notes

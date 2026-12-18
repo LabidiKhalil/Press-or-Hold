@@ -2,11 +2,11 @@
 // Frames are sampled from tracking. No positions are invented when a frame is missing.
 let clock=0,frame=0,playing=false,clip,drawerType,lastFocus,closing,sequence=[],request=0,loaded
 function movie(m,locked=false){
- return `<div class="flow"><div class="between small"><span>${games[f.match].slice(2,4).map(escapeText).join(' · white / ')} · blue</span><span>← Opponent attacks</span></div>
+ return `<div class="flow"><div class="between small"><span>${games[f.match].slice(2,4).map(escapeText).join(', white / ')}, blue</span><span>← Opponent attacks</span></div>
  <div id="film">${pitch('<g id="actors"></g>')}</div>
  <div class="small" id="phase" role="status">Loading tracking…</div>
  ${locked?'':`<div class="row control" hidden>${btn('play',icon('play')+'Play')}<input type="range" min="0" step=".01" value="0" aria-label="Seconds since decision"><output>0.0 s</output>${btn('release',m.fallback?'Start':'Release')}${btn('arrival','Arrival')}${btn('limit','+1 sec')}</div>`}
- <small>${m.fallback?'Estimated start · 0.5 s before reception':'Start · previous possession ended'} · ${m.time} · #${escapeText(m.event)}</small></div>`
+ <small>${m.fallback?'Estimated start, 0.5 s before reception':'Start, previous possession ended'}, ${m.time}, #${escapeText(m.event)}</small></div>`
 }
 const arrival=()=> (clip.arrival-clip.decision)/study.fps
 const duration=()=>sequence.at(-1)?.t||0
@@ -42,7 +42,7 @@ async function setupClip(m){
  }catch{
   if(request!==token)return
   stage.innerHTML=`<circle cx="${m.x}" cy="${m.y}" r="2" fill="#79c1fe" stroke="white" stroke-width=".4"/>`
-  phase.textContent='Receiver location only · no tracking clip available.'
+  phase.textContent='Receiver location only, no tracking clip available.'
  }
 }
 function paint(t){
@@ -59,13 +59,13 @@ function paint(t){
   const us=(code<128)===(clip.team===home)
   if(code===roster[clip.receiver]||code===roster[clip.who])
    html+=`<circle cx="${x}" cy="${y}" r="3.1" fill="none" stroke="white" stroke-width=".36" stroke-dasharray="${us?'1 1':'0'}"/>`
-  html+=`<circle cx="${x}" cy="${y}" r="2" stroke="#15231b" stroke-width=".3" fill="${us?'white':'#79c1fe'}"/><text x="${x}" y="${y+.8}" text-anchor="middle" fill="#14231d" font-size="2.25" font-weight="750">${code%128}</text>`
+  html+=`<circle class="p" cx="${x}" cy="${y}" r="2" stroke="#15231b" stroke-width=".3" fill="${us?'white':'#79c1fe'}"/><text x="${x}" y="${y+.8}" text-anchor="middle" fill="#14231d" font-size="2.25" font-weight="700">${code%128}</text>`
  }
  $('#actors').innerHTML=html
  const slider=$('.control input')
  if(slider){slider.value=clock;$('output').value=clock.toFixed(1)+' s'}
- const cue=clock===0?'Decision':clock<arrival()?'Before reception':clock<arrival()+study.window?'Received · press window open':'Press cutoff reached'
- $('#phase').textContent=cue+' · redrawn from tracking · ring on receiver, dashed ring on nearest defender'
+ const cue=clock===0?'Decision':clock<arrival()?'Before reception':clock<arrival()+study.window?'Received, press window open':'Press cutoff reached'
+ $('#phase').textContent=cue+', redrawn from tracking, ring on receiver, dashed ring on nearest defender'
 }
 function stop(){
  cancelAnimationFrame(frame);playing=false
@@ -91,7 +91,7 @@ function show(title,contents,type){
  clearTimeout(closing);stop()
  drawerType=type
  if(!dialog.open)lastFocus=document.activeElement
- dialog.innerHTML=`<div class="drawer"><div class="between"><h2 id="dialogTitle">${title}</h2><span class="chip">${stamp}</span>${btn('close',icon('close',20),'close','aria-label="Close panel"')}</div>${contents}</div>`
+ dialog.innerHTML=`<div class="drawer"><div class="between"><h2 id="dialogTitle">${title}</h2>${study.sample?`<span class="chip">${stamp}</span>`:''}${btn('close',icon('close',20),'close','aria-label="Close panel"')}</div>${contents}</div>`
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0;void dialog.offsetWidth;dialog.classList.add('open');$('.close').focus()
 }
@@ -109,7 +109,7 @@ function replay(m,newList=true,focusAction=''){
  if(newList)playlist=page===0?visible():playerRows()
  const i=playlist.indexOf(m)
  const controls=playlist.length>1?`<div class="row clipNav">${btn('prevClip',icon('prev'),'close','aria-label="Previous moment"')}<span>${i+1} / ${playlist.length}</span>${btn('nextClip',icon('more'),'close','aria-label="Next moment"')}</div>`:''
- show('Moment replay',`<div class="between"><b>${escapeText(games[f.match][2])} · ${m.time}</b>${tag(m)}${controls}</div>${movie(m)}<div class="event">${m.outcome} ${m.kept?'':'Outside model overlap.'}</div>${card(eventCell(m),null,false,m.line)}`,'replay')
+ show('Moment replay',`<div class="between"><b>${escapeText(games[f.match][2])}, ${m.time}</b>${tag(m)}${controls}</div>${movie(m)}<div class="event">${m.outcome} ${m.kept?'':'Not counted in the estimates: too few similar moments to compare.'}</div>${card(eventCell(m),null,false,m.line)}`,'replay')
  setupClip(m)
  if(focusAction)dialog.querySelector(`[data-act="${focusAction}"]`)?.focus({preventScroll:true})
 }

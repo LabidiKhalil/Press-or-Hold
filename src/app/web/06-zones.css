@@ -1,12 +1,12 @@
-.zone{position:absolute;transform:translate(-50%,-50%);border:0;border-radius:50%;width:32px;height:32px;padding:3px;background:conic-gradient(var(--press) var(--share),var(--hold) 0);box-shadow:0 1px 5px #0006}
-.zone b{display:grid;place-items:center;width:100%;height:100%;color:#fff;background:#1f2925;font-size:12px;border-radius:50%}
+.zone{position:absolute;transform:translate(-50%,-50%);border:0;border-radius:50%;width:32px;height:32px;padding:4px;background:conic-gradient(var(--press) var(--share),var(--hold) 0)}
+.zone b{display:grid;place-items:center;width:100%;height:100%;color:#fff;background:#111827;font-size:12px;border-radius:50%}
 .zone:hover,.zone.current,.zone.linked{outline:2px solid white;outline-offset:1px}
 .map:has(.linked) .zone:not(.linked){opacity:.55}
 .map .zone:active{transform:translate(-50%,-50%)}
 .trigger .warn{text-wrap:balance}
-.A .grid .cell.Thin .row{font-size:11.5px}
+.A .grid .cell.Thin .row{font-size:12px}
 .A .grid .cell.Thin .shape{display:none}
 .A .grid .cell.Thin .callName:before{content:'… '}
 .grid .cell.Thin[data-active=true]{outline:1px dashed white}
-.A .grid .cell{padding:6px}
+.A .grid .cell{padding:8px}
 @media(max-width:620px){.A .grid .cell.Thin .callName:before{content:'… '}.log td{overflow-wrap:anywhere}}

@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-import pandas as pd
 import pytest
 
 from src.app.adapter import NEEDED, load_app_data
@@ -44,7 +43,9 @@ def test_missing_tables_fall_back_to_sample(tmp_path, monkeypatch):
     assert load_app_data("sample").is_sample
 
 
+@pytest.mark.slow  # starts a Streamlit app; run with `pytest -m slow`
 def test_streamlit_hosts_sample_workspace():
+    pytest.importorskip("streamlit")
     from streamlit.testing.v1 import AppTest
     at = AppTest.from_file(str(APP / "main.py"), default_timeout=120)
     at.query_params["sample"] = "1"
@@ -57,3 +58,13 @@ def test_module_sizes():
     long = {p.name: len(p.read_text(encoding="utf-8").splitlines()) for p in APP.glob("*.py")
             if len(p.read_text(encoding="utf-8").splitlines()) > 150}
     assert not long, long
+
+
+def test_playbook_never_reaches_the_build():
+    """Coaching notes are football text: only the app may read configs/playbook.yaml."""
+    from src.config import load_settings
+    root = APP.parents[1]
+    readers = [p for p in [*root.glob("scripts/*.py"), *root.glob("src/**/*.py")]
+               if "playbook" in p.read_text(encoding="utf-8") and p.parent != APP]
+    assert not readers, readers
+    assert "playbook" not in load_settings()

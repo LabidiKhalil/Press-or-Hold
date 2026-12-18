@@ -1,0 +1,32 @@
+/* Home: research intro (left) and the pressing explainer (right), one screen on desktop. Transform and opacity only. */
+.home{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center;min-height:calc(100dvh - 160px);max-width:80rem;margin:auto;padding:32px 0}
+.hero{gap:16px;max-width:34rem}
+.hero h1{font-size:36px;line-height:44px;font-weight:700;letter-spacing:-.02em}
+.hero .lead{font-size:16px;line-height:24px;color:var(--sub)}
+.hero .finding{font-size:16px;line-height:24px;font-weight:600}
+.hero .actions{gap:16px;margin-top:8px}
+.exPanel{--exEase:cubic-bezier(.4,0,.2,1);gap:12px;width:100%}
+.exPanel .between{flex-wrap:wrap;gap:8px}.exPanel .row{gap:8px}
+.ex{display:block;width:100%;height:auto;border-radius:8px;background:var(--mat)}
+.ex .lines{fill:none;stroke:var(--line);stroke-width:2}
+.ex .att circle{fill:var(--mat);stroke:var(--text);stroke-width:2}
+.ex .def{fill:var(--press)}
+.ex .ball{fill:var(--text);stroke:var(--mat);stroke-width:1.5}
+.ex .arrow{fill:none;stroke:var(--sub);stroke-width:2;stroke-dasharray:6 6}
+.ex .window{fill:none;stroke:var(--press);stroke-width:2;stroke-dasharray:4 4}
+.ex .lab{font-size:13px;font-weight:600;fill:var(--text);paint-order:stroke;stroke:var(--mat);stroke-width:5px;stroke-linejoin:round}
+.ex[data-mode=close] .hold-only,.ex[data-mode=hold] .close-only{display:none}
+.exResult{font-size:16px;font-weight:600}
+.ex.run .l1{animation:exFlash 2s var(--exEase) both}
+.ex.run .b1{--x:190px;--y:-60px;animation:exMove 1.3s var(--exEase) .2s both}
+.ex.run .window,.ex.run .l2{animation:exFade .3s var(--exEase) 1.8s both}
+.ex.run .arrow{animation:exFade .3s var(--exEase) 2.4s both}
+.ex.run[data-mode=close] .near{--x:-58px;--y:30px;animation:exMove 1.4s var(--exEase) .4s both}
+.ex.run[data-mode=hold] :is(.near,.line){--x:0px;--y:-12px;animation:exMove 1.2s var(--exEase) .4s both}
+@keyframes exFade{from{opacity:0}to{opacity:1}}
+@keyframes exFlash{0%{opacity:0}10%,70%{opacity:1}100%{opacity:0}}
+@keyframes exMove{from{transform:none}to{transform:translate(var(--x),var(--y))}}
+@media(max-width:1000px){.home{grid-template-columns:1fr;gap:32px;min-height:0;align-items:start}.hero h1{font-size:28px;line-height:36px}}
+@media(max-width:620px){.ex .lab{font-size:22px;stroke-width:7px}}
+/* Reduced motion: no movement; every animated part jumps to its last frame. */
+@media(prefers-reduced-motion:reduce){.ex.run *{animation-duration:1ms!important;animation-delay:0s!important}}

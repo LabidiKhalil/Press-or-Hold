@@ -32,7 +32,7 @@ def main() -> int:
         os.environ.setdefault(variable, "2")
     data = ["--data-dir", str(root)]
     steps = [("build_tracking.py", data), ("build_table.py", data), ("run_audit.py", []),
-             ("run_models.py", data), ("run_checks.py", []), ("run_calls.py", []),
+             ("run_models.py", data), ("run_checks.py", []), ("run_balance.py", []), ("run_calls.py", []),
              ("build_replays.py", data)]
     for script, args in steps:
         code = subprocess.run([sys.executable, str(HERE / script), *args]).returncode

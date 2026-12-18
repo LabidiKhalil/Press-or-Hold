@@ -1,11 +1,12 @@
 function render(){
  request++;stop()
- $('nav').innerHTML=tabs.map((t,i)=>btn('tab',icon(['search','meeting','player','evidence'][i],17)+t,'',`data-id="${i}" ${page===i?'aria-current="page"':''}`)).join('')
- ;[find,meeting,playerPage,evidence][page]()
+ $('nav').innerHTML=navHtml()
+ ;[find,meeting,playerPage,evidence,home,setup][page]()
 }
 document.addEventListener('change',e=>{
  const el=e.target
  if(el.tagName!=='SELECT')return
+ if(page===5){f.match=+el.value;setup();$('#'+el.id).focus({preventScroll:true});return}  // Setup: option values are games rows
  if(el.id==='player')player=+el.value
  else f[el.id]=+el.value
  vote=-1;revealed=false
@@ -36,8 +37,13 @@ document.addEventListener('click',e=>{
   f.third=f.height=-1
   $('#third').value=$('#height').value=-1
   $('.gridBox').outerHTML=grid();update();$(`[data-mode="${axis}"]`).focus({preventScroll:true});break
+ case 'style':
+  f.preset=+id;$$('[data-act=style]').forEach((b,i)=>b.setAttribute('aria-pressed',f.preset===i));break
+ case 'exMode':exPlay(el.dataset.mode);break
+ case 'exReplay':exPlay();break
  case 'trigger':choose(+el.dataset.i);break
  case 'cell':choose(+el.dataset.i,+el.dataset.j);break
+ case 'call':pickCall(id,+el.dataset.j);break
  case 'zone':
   playlist=el.dataset.keys.split(',').map(k=>events[k]);replay(playlist[0],false);break
  case 'watch':replay(matchesHere()[0]);break
