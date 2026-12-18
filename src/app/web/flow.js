@@ -21,7 +21,7 @@ function findingCard(){
  return `<section class="panel finding flow" aria-labelledby="findingTitle"><span class="eyebrow">Main finding · all receptions · pressing compared with holding</span>
  <h2 id="findingTitle" class="heading-5">${finding}</h2>
  <div class="findingRows">${findingRows.map(([k,t],i)=>`<div class="findingRow"><span>${t}</span><b>${per100(...vals[i].slice(0,3))}</b>${bar(vals[i])}</div>`).join('')}</div>
- <div class="rangeKey" aria-hidden="true"><span>Fewer</span><span>0</span><span>More</span></div>
+ <div class="findingRow" aria-hidden="true"><span></span><span></span><div class="rangeKey"><span>Fewer</span><span>0</span><span>More</span></div></div>
  <p class="note">${callsLine()}</p>${study.notes.map(n=>`<p class="warn">${escapeText(n)}</p>`).join('')}</section>`
 }
 function home(){
