@@ -40,6 +40,28 @@ function strip(){
  const [v,lo,hi]=study.effects.overall?.ladder_advanced||[]
  return `<p class="strip"><b>Main finding:</b> closing down stops attacks (${per100(v,lo,hi,false)} attacks moving 10 m forward or shooting). It rarely wins the ball straight away. ${btn('tab','Details','link','data-id="4"')}</p>`
 }
+// Setup writes straight into f.match (a games row: our team defending vs that opponent) and f.preset.
+const styles={'Gegenpress':'Win it back fast, high up the pitch.','Balanced':'Every outcome counts the same.',
+ 'Compact':'Protect the box first.','Stop-the-build-up':'Force them back or long.'}
+function weighsMost(p){
+ const w=Object.entries(study.weights[p]||{}).filter(([,v])=>v>0),top=Math.max(...w.map(([,v])=>v))
+ const best=w.filter(([,v])=>v>=top-1e-9).map(([k])=>outcomes[k])
+ return best.length===w.length&&w.length>1?'all outcomes equally':best.join(', ')
+}
+const pick=(key,label,pairs,value)=>`<label>${label}<select id="${key}">${pairs.map(([v,t])=>`<option value="${v}" ${v===value?'selected':''}>${t}</option>`).join('')}</select></label>`
 function setup(){
- main.innerHTML=`<div class="setup stack"><h1 class="heading-3">Set up your match</h1>${btn('tab','Build match plan '+icon('right'),'primary','data-id="0"')}</div>`
+ const [,,team,opp]=games[f.match],gameOf=(t,o)=>games.findIndex(g=>g[2]===t&&g[3]===o)
+ const rivals=t=>[...new Set(games.filter(g=>g[2]===t).map(g=>g[3]))].sort()
+ const teams=[...new Set(games.map(g=>g[2]))].sort()
+ const count=o=>games.filter(g=>g[2]===team&&g[3]===o).length
+ const fixtures=games.map((g,i)=>[g,i]).filter(([g])=>g[2]===team&&g[3]===opp)
+ const own=teams.map(t=>[gameOf(t,rivals(t)[0]),escapeText(t)]),them=rivals(team).map(o=>[gameOf(team,o),escapeText(o)+' · '+count(o)+(count(o)>1?' matches':' match')])
+ const style=presets.map((p,i)=>btn('style',`<b>${p}</b><span>${styles[p]||''}</span><small>Weighs most: ${weighsMost(p)}</small>`,'styleCard',`data-id="${i}" aria-pressed="${f.preset===i}"`)).join('')
+ main.innerHTML=`<div class="setup stack"><div class="flow"><span class="eyebrow">Step 2 of 4</span><h1 class="heading-3">Set up your match</h1></div>
+ <section class="panel flow"><h2>Who are you playing?</h2><div class="pairs">${pick('team','Your team',own,gameOf(team,rivals(team)[0]))}
+ ${pick('opp','Opponent',them,gameOf(team,opp))}${fixtures.length>1?pick('fixture','Fixture',fixtures.map(([g,i])=>[i,g[4]]),f.match):''}</div>
+ <p class="note">Clips come from your matches against this opponent. Calls come from the whole league: no team has enough matches for its own estimate.</p></section>
+ <section class="panel flow"><h2>How do you want to defend?</h2><div class="styles" role="group" aria-label="Coaching style">${style}</div>
+ <p class="note">The style changes how outcomes are weighed. It never changes the data.</p></section>
+ <div class="row">${btn('tab','Build match plan '+icon('right'),'primary','data-id="0"')}</div></div>`
 }

@@ -6,6 +6,7 @@ function render(){
 document.addEventListener('change',e=>{
  const el=e.target
  if(el.tagName!=='SELECT')return
+ if(page===5){f.match=+el.value;setup();$('#'+el.id).focus({preventScroll:true});return}  // Setup: option values are games rows
  if(el.id==='player')player=+el.value
  else f[el.id]=+el.value
  vote=-1;revealed=false
@@ -36,6 +37,8 @@ document.addEventListener('click',e=>{
   f.third=f.height=-1
   $('#third').value=$('#height').value=-1
   $('.gridBox').outerHTML=grid();update();$(`[data-mode="${axis}"]`).focus({preventScroll:true});break
+ case 'style':
+  f.preset=+id;$$('[data-act=style]').forEach((b,i)=>b.setAttribute('aria-pressed',f.preset===i));break
  case 'trigger':choose(+el.dataset.i);break
  case 'cell':choose(+el.dataset.i,+el.dataset.j);break
  case 'call':pickCall(id,+el.dataset.j);break
