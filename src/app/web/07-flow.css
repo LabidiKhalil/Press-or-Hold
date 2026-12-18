@@ -21,3 +21,4 @@ button.styleCard[aria-pressed=true] b{color:var(--press)}
 .coach{grid-column:1/-1;padding:12px 16px;border:1px dashed var(--sub);border-radius:12px;background:var(--mat);gap:8px}
 .coach .caption-5{color:var(--hold)}
 .coach .caption-3{color:var(--sub)}
+@media(max-width:760px){header nav{flex-basis:100%;order:2}}

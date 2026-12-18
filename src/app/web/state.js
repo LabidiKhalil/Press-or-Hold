@@ -34,7 +34,7 @@ const select=(key,label,options,value,all='')=>`<label>${label}<select id="${key
 
 let study, matches, heights, presets, stamp, games, events, player, players
 let page=4, vote=-1, revealed=false, moment, cell, axis='third'
-// Opens on Middle third · all triggers: a group that passes the balance check.
+// Opens on Middle third, all triggers: a group that passes the balance check.
 const start={match:0,preset:1,third:1,trigger:-1,height:-1,action:-1}
 let f={...start}
 const keys=['mid','team','event','minute','x','y','third','line','tags','action','who','regain',
@@ -47,7 +47,7 @@ async function unpack(name){
 function eventRow(row,key){
  const m=Object.fromEntries(keys.map((k,i)=>[k,row[i]]))
  m.key=key
- m.time=(m.period?'H'+m.period+' · ':'')+(m.minute+1)+'′'
+ m.time=(m.period?'H'+m.period+', ':'')+(m.minute+1)+'′'
  m.person=escapeText(study.players[m.who]||'Player '+m.who)
  m.outcome=m.regain?'Regained within 5 s.':'No regain within 5 s.'
  if(m.shot)m.outcome+=' Shot within 15 s.'
@@ -81,21 +81,21 @@ const trigger=id=>triggers[study.triggers.indexOf(id)]||'Other'
 const third=id=>thirds[study.thirds.indexOf(id)]
 function context(id){
  const [level,x,y]=id.split('|')
- if(level==='third_x_trigger')return trigger(y)+' · '+third(x)+' third'
- if(level==='trigger_x_line')return trigger(x)+' · '+y+' line'
- if(level==='trigger')return trigger(x)+' · all thirds'
- if(level==='third')return third(x)+' third · all triggers'
+ if(level==='third_x_trigger')return trigger(y)+', '+third(x)+' third'
+ if(level==='trigger_x_line')return trigger(x)+', '+y+' line'
+ if(level==='trigger')return trigger(x)+', all thirds'
+ if(level==='third')return third(x)+' third, all triggers'
  return 'All receptions'
 }
 const num=n=>n.toLocaleString('en-US')
 async function init(){
  study=await unpack('study')
  games=study.games
- stamp=study.sample?'SAMPLE DATA, NOT RESULTS':'Study · Provisional'
- $('.chip').textContent=stamp
- matches=games.map(([mid,id,team,opp,date])=>escapeText(team+' vs '+opp+' · '+date))
+ stamp=study.sample?'SAMPLE DATA, NOT RESULTS':'Study, Provisional'
+ $('.chip').textContent=stamp;$('.chip').hidden=!study.sample  // the stamp shows only on sample data
+ matches=games.map(([mid,id,team,opp,date])=>escapeText(team+' vs '+opp+', '+date))
  presets=Object.keys(study.decisions)
- heights=['Low · < '+study.bands[0]+' m','Mid · '+study.bands.join('–')+' m','High · > '+study.bands[1]+' m']
+ heights=['Low, < '+study.bands[0]+' m','Mid, '+study.bands.join('–')+' m','High, > '+study.bands[1]+' m']
  events=study.events.map(eventRow)
  render()
 }

@@ -23,11 +23,6 @@ function home(){
  <p class="note">Built on ${games.length/2} matches of SkillCorner open data. An adjusted estimate, not proof.</p></div>
  ${explainer()}</div>`
 }
-function strip(){
- if(study.sample)return ''
- const [v,lo,hi]=study.effects.overall?.ladder_advanced||[]
- return `<p class="strip body-4"><b>Main finding:</b> closing down stops attacks (${per100(v,lo,hi,false)} attacks moving 10 m forward or shooting). It rarely wins the ball straight away. ${btn('tab','Details','link','data-id="4"')}</p>`
-}
 // Setup writes straight into f.match (a games row: our team defending vs that opponent) and f.preset.
 const styles={'Gegenpress':'Win it back fast, high up the pitch.','Balanced':'Every outcome counts the same.',
  'Compact':'Protect the box first.','Stop-the-build-up':'Force them back or long.'}
@@ -43,17 +38,17 @@ function setup(){
  const teams=[...new Set(games.map(g=>g[2]))].sort()
  const count=o=>games.filter(g=>g[2]===team&&g[3]===o).length
  const fixtures=games.map((g,i)=>[g,i]).filter(([g])=>g[2]===team&&g[3]===opp)
- const own=teams.map(t=>[gameOf(t,rivals(t)[0]),escapeText(t)]),them=rivals(team).map(o=>[gameOf(team,o),escapeText(o)+' · '+count(o)+(count(o)>1?' matches':' match')])
+ const own=teams.map(t=>[gameOf(t,rivals(t)[0]),escapeText(t)]),them=rivals(team).map(o=>[gameOf(team,o),escapeText(o)+', '+count(o)+(count(o)>1?' matches':' match')])
  const style=presets.map((p,i)=>btn('style',`<b>${p}</b><span>${styles[p]||''}</span><small>Weighs most: ${weighsMost(p)}</small>`,'styleCard',`data-id="${i}" aria-pressed="${f.preset===i}"`)).join('')
- main.innerHTML=`<div class="setup stack"><div class="flow"><span class="eyebrow">Step 2 of 4</span><h1 class="heading-4">Set up your match</h1></div>
+ main.innerHTML=`<div class="setup stack"><h1>Set up your match</h1>
  <section class="panel flow"><h2>Who are you playing?</h2><div class="pairs">${pick('team','Your team',own,gameOf(team,rivals(team)[0]))}
  ${pick('opp','Opponent',them,gameOf(team,opp))}${fixtures.length>1?pick('fixture','Fixture',fixtures.map(([g,i])=>[i,g[4]]),f.match):''}</div>
  <p class="note">Clips come from your matches against this opponent. Calls come from the whole league: no team has enough matches for its own estimate.</p></section>
  <section class="panel flow"><h2>How do you want to defend?</h2><div class="styles" role="group" aria-label="Coaching style">${style}</div>
  <p class="note">The style changes how outcomes are weighed. It never changes the data.</p></section>
- <div class="row">${btn('tab','Build match plan '+icon('right'),'primary','data-id="0"')}</div></div>`
+ <div class="row">${btn('tab','Build match plan','primary','data-id="0"')}</div></div>`
 }
-const planTitle=()=>{const [,,team,opp]=games[f.match];return team+' vs '+opp+' · '+presets[f.preset]}
+const planTitle=()=>{const [,,team,opp]=games[f.match];return team+' vs '+opp+', '+presets[f.preset]}
 function planHead(){
  const [v,lo,hi]=study.effects.overall?.ladder_advanced||[],example=per100(v,lo,hi,false)
  const guide=!study.sample&&example.includes(' in 100')?`${example} = out of every 100 receptions like this, compared with holding shape. `:''
@@ -64,9 +59,9 @@ function planHead(){
 function coachNote(id){
  const key=id.split('|').find(k=>study.triggers.includes(k)),n=study.playbook?.[key]
  if(!n)return ''
- return `<aside class="coach flow" aria-label="Coaching note"><div class="between"><span class="caption-5">Coaching note · ${escapeText(n.name)}</span><span class="caption-3">${escapeText(n.status||'')}</span></div>
+ return `<aside class="coach flow" aria-label="Coaching note"><div class="between"><span class="caption-5">Coaching note, ${escapeText(n.name)}</span><span class="caption-3">${escapeText(n.status||'')}</span></div>
  <p class="body-4">${escapeText(n.football)} <b>Risk:</b> ${escapeText(n.risk)}</p>
- <p class="body-6"><b>Watch:</b> ${(n.watch||[]).map(escapeText).join(' · ')}</p>
+ <p class="body-6"><b>Watch:</b> ${(n.watch||[]).map(escapeText).join(', ')}</p>
  <p class="body-4"><b>Ask:</b> ${escapeText(n.meeting_question)}</p>
  <p class="note">Coaching notes are football knowledge, not results from the data.</p></aside>`
 }

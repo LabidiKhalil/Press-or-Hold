@@ -8,11 +8,11 @@ const balanced=id=>study.sample||!!study.balance[id]?.[1]
 const smd=id=>Number.isFinite(study.balance[id]?.[0])?study.balance[id][0].toFixed(3):'not available'
 const unfair=id=>'Pressed and held moments were too different before the pass (balance '+smd(id)+')'
 const discussion=id=>turnover(id)||!balanced(id)
-const check=id=>turnover(id)?`<p class="warn">Turnover · ${warning}</p>`:!balanced(id)?`<p class="warn">Discussion only · ${unfair(id)}</p>`:''
+const check=id=>turnover(id)?`<p class="warn">Turnover, ${warning}</p>`:!balanced(id)?`<p class="warn">Discussion only, ${unfair(id)}</p>`:''
 function fair(id){
  if(study.sample||discussion(id))return ''
  const limit=study.rules.balance_limit,close=study.balance[id][0]>=.95*limit
- return `<p class="fair">${close?`Balance ${smd(id)}, just inside the ${limit.toFixed(2)} rule.`:`Fair comparison · balance ${smd(id)}`}</p>`
+ return `<p class="fair">${close?`Balance ${smd(id)}, just inside the ${limit.toFixed(2)} rule.`:`Fair comparison, balance ${smd(id)}`}</p>`
 }
 function group(id){
  const [label,m,lo,hi,a,b]=study.decisions[presets[f.preset]][id]||[names[3],null,null,null,0,0]
@@ -69,7 +69,7 @@ function tradeoffs(g){
   .sort((a,b)=>Math.abs(b.value)-Math.abs(a.value)).slice(0,2).map(r=>
    `<div class="metric"><b>${per100(r.value,r.lo,r.hi,false)}</b><span>${outcomes[r.key]} (${per100(r.value,r.lo,r.hi).split(' (')[1]}</span></div>`
   ).join('')||'<p class="note">No clear difference shown</p>'
- return `<div class="gains"><div class="small"><strong>Pressing compared with holding</strong> · out of 100 similar cases</div>
+ return `<div class="gains"><div class="small"><strong>Pressing compared with holding</strong>, out of 100 similar cases</div>
  <div class="columns"><div><h3>What you gain</h3>${list(true)}</div><div><h3>What it costs</h3>${list(false)}</div></div>
  <p class="note">Group averages only. See How sure? for ranges and exclusions.</p></div>`
 }
@@ -89,11 +89,11 @@ function card(id,old=null,hero=false,band=null){
  <p class="explain ${discussion(id)?'warn':''}"><strong>${presets[f.preset]}.</strong> ${turnover(id)?warning:!balanced(id)?unfair(id):priorities[presets[f.preset]]}</p>${why(g)}${fair(id)}</div>
  <div class="support"><div class="between"><h3>95% range</h3>${sure}</div>${range}
  <p class="reason">${reason(g)}</p>
- <div class="sample"><b>${num(g.a+g.b)} cases¹</b><span>${num(g.a)} pressed · ${num(g.b)} held</span></div></div>${gains}${coachNote(id)}`:
- `<div class="left"><div class="between"><span class="small">${presets[f.preset]} · ${band} line</span>${sure}</div>
+ <div class="sample"><b>${num(g.a+g.b)} cases¹</b><span>${num(g.a)} pressed, ${num(g.b)} held</span></div></div>${gains}${coachNote(id)}`:
+ `<div class="left"><div class="between"><span class="small">${presets[f.preset]}, ${band} line</span>${sure}</div>
  <div class="verdict" aria-live="polite"><span>${context(id)}:</span><span class="badge">${mark(g.kind,20)}</span></div>
  ${check(id)}${why(g)}${fair(id)}<div class="between small"><b>95% range</b><span>${reason(g)}</span></div>${range}
- <div class="small"><strong>${num(g.a+g.b)} cases¹</strong> &nbsp; · &nbsp; ${g.a} pressed &nbsp; / &nbsp; ${g.b} held</div></div>${gains}`
+ <div class="small"><strong>${num(g.a+g.b)} cases¹</strong> , ${g.a} pressed &nbsp; / &nbsp; ${g.b} held</div></div>${gains}`
  if(!old)return `<section aria-label="Group call" class="summary glass ${tones[g.kind]}">${html}</section>`
  const bar=old.querySelector('.rail')
  old.className='summary glass '+tones[g.kind];old.innerHTML=html
@@ -112,10 +112,10 @@ function detail(id){
   return `<tr><td>${outcomes[k]}</td><td>${Math.round(100*ws[k])}%</td><td>${change}</td><td>${verdict(l,h)}</td></tr>`
  }).join('')
  return `<div class="flow"><h2>${context(id)}</h2>${check(id)}
- <p>${presets[f.preset]} · ${reason(g)}</p>
- ${discussion(id)?'':`<div class="event">Weighted edge ${signed(g.m)} SD · 95% range ${signed(g.lo)} to ${signed(g.hi)}</div>
+ <p>${presets[f.preset]}, ${reason(g)}</p>
+ ${discussion(id)?'':`<div class="event">Weighted edge ${signed(g.m)} SD, 95% range ${signed(g.lo)} to ${signed(g.hi)}</div>
  <p>Positive favours pressing. Each outcome is standardised using its standard deviation (SD). The profile combines them within each match bootstrap draw.</p>
- <h3>Pressing compared with holding · out of 100 similar cases (EPV on its own scale)</h3>
+ <h3>Pressing compared with holding, out of 100 similar cases (EPV on its own scale)</h3>
  <table><thead><tr><th>Outcome</th><th>Weight</th><th>Change (95% range)</th><th>Verdict</th></tr></thead><tbody>${rows}</tbody></table>`}
  <p>¹ Counts use the smaller available sample for each action across weighted goals. EPV means expected possession value. Attacks moving 10 m forward or shooting count only when there was no regain by 15 seconds.</p>
  <p>Gains and costs show up to two largest weighted-in outcomes per side by absolute frequency difference when the range excludes zero. EPV uses another scale. An empty column does not mean zero risk.</p>
