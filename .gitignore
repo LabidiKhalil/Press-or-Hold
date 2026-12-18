@@ -235,3 +235,6 @@ review_notes.md
 design/
 AGENTS.md
 assets/press-or-hold-prototype.html
+
+# local Claude Code settings (launch configs)
+.claude/
