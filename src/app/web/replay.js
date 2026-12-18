@@ -109,7 +109,7 @@ function replay(m,newList=true,focusAction=''){
  if(newList)playlist=page===0?visible():playerRows()
  const i=playlist.indexOf(m)
  const controls=playlist.length>1?`<div class="row clipNav">${btn('prevClip',icon('prev'),'close','aria-label="Previous moment"')}<span>${i+1} / ${playlist.length}</span>${btn('nextClip',icon('more'),'close','aria-label="Next moment"')}</div>`:''
- show('Moment replay',`<div class="between"><b>${escapeText(games[f.match][2])} · ${m.time}</b>${tag(m)}${controls}</div>${movie(m)}<div class="event">${m.outcome} ${m.kept?'':'Outside model overlap.'}</div>${card(eventCell(m),null,false,m.line)}`,'replay')
+ show('Moment replay',`<div class="between"><b>${escapeText(games[f.match][2])} · ${m.time}</b>${tag(m)}${controls}</div>${movie(m)}<div class="event">${m.outcome} ${m.kept?'':'Not counted in the estimates: too few similar moments to compare.'}</div>${card(eventCell(m),null,false,m.line)}`,'replay')
  setupClip(m)
  if(focusAction)dialog.querySelector(`[data-act="${focusAction}"]`)?.focus({preventScroll:true})
 }

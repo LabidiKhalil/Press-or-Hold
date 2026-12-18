@@ -19,12 +19,13 @@ button:not(.dot):not(.zone):active,a:active{transform:scale(.98)}
 button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--text);outline-offset:2px}
 button.primary:hover,nav button[aria-current]:hover{filter:none;background:#6bff8f}
 .skip{border-radius:8px}
-/* Nested radius: inner = outer - gap. Header 16 outer, 8 gap -> 8 inner. */
-header.glass{border-radius:16px;padding:8px 16px}
-nav button,.steps button{border-radius:8px}
-.panel,.tile,.strip,.glass:not(header){border-radius:16px}
+/* Nested radius: inner = outer - gap. Panels 24 outer, 16 padding -> 8 inner; header and strip 16 outer, 8 gap -> 8 inner. */
+header.glass,.strip{border-radius:16px}
+header.glass{padding:8px 16px}
+.panel,.tile,.glass:not(header):not(dialog){border-radius:24px}
 .tile{padding:16px}
-button.styleCard{border-radius:12px}
+nav button,.steps button,button.styleCard,.coach,.event,.callChip,.chip,.cell,button,select{border-radius:8px}
+@media(max-width:620px){.panel,.glass:not(header):not(dialog){border-radius:20px}}
 /* Readable jersey numbers on small screens (SVG user units). */
 @media(max-width:620px){#film text{font-size:2.8px}#film circle.p{r:2.5px}}
 @media(prefers-reduced-motion:reduce){button:not(.dot):not(.zone):active,a:active{transform:none}}
