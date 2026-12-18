@@ -47,27 +47,27 @@
  .find .filters label,.playerLayout .filters label{grid-column:auto}
  .find .filters{padding:12px;gap:8px}
  .pair{grid-template-columns:1fr 1fr;gap:8px}
- .filters select{font-size:12px;padding-right:14px;letter-spacing:-.3px}
+ .filters select{font-size:12px;padding-right:16px;letter-spacing:-.3px}
  .filters label:after{right:4px}
  .filters .reset{height:32px}
  .find .summary{padding:12px;gap:12px}
- .A .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
- .grid>.small{font-size:11px;padding-left:0}
+ .A .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .grid>.small{font-size:12px;padding-left:0}
  .grid .trigger svg{display:block}
  .grid .trigger .warn{margin-left:8px}
  .grid .cell .row{font-size:12px}
  .grid .cell .small{font-size:12px}
- .grid .cell{padding:6px 4px}
+ .grid .cell{padding:8px 4px}
  .grid .cell .shape{display:none}
- .grid .cell .callName:before{content:'›› ';font-weight:800}
+ .grid .cell .callName:before{content:'›› ';font-weight:700}
  .grid .Hold .callName:before{content:'Ⅱ '}
  .grid .Even .callName:before{content:'= '}
  .grid .Thin .callName:before{content:'… '}
- .situation{font-size:12px;gap:6px}
+ .situation{font-size:12px;gap:8px}
  .metric{flex-wrap:nowrap}
- .pitchHeading button{padding:6px 8px;font-size:12px}
- .pitchHeading p{font-size:11px}
- .legend{gap:10px}
+ .pitchHeading button{padding:8px 8px;font-size:12px}
+ .pitchHeading p{font-size:12px}
+ .legend{gap:12px}
  .log td:first-child{padding-left:4px}
  .stamp{max-width:88px;white-space:normal!important}
  .dot:hover .stamp,.dot:focus-visible .stamp{left:10px}
@@ -81,9 +81,9 @@
 .filtersToggle{display:none}
 .A .grid .cell.Thin .row{letter-spacing:-.3px}
 .grid .cell .meter{flex:none}
-.grid .cell .small{gap:6px}
-@media(min-width:1251px){.grid .cell.Thin .row{font-size:11.5px}}
-@media(min-width:1161px) and (max-width:1280px){.grid .cell.Thin .row{font-size:11px}}
+.grid .cell .small{gap:8px}
+@media(min-width:1251px){.grid .cell.Thin .row{font-size:12px}}
+@media(min-width:1161px) and (max-width:1280px){.grid .cell.Thin .row{font-size:12px}}
 @media(max-width:620px){
  .filtersToggle{display:flex;font-size:12px;padding:4px 8px;align-self:center}
  .find .filters:not(.expanded)>label{display:none}
@@ -99,10 +99,10 @@
  .log td .key{flex-shrink:0}
  .log .moment td:last-child .row{flex-wrap:nowrap}
  .log .moment button{padding:4px 0;gap:4px;border:0;background:transparent}
- .log th,.log td .row{font-size:11px}
+ .log th,.log td .row{font-size:12px}
  .log .moment td:first-child{padding-left:0}
  .log .tableWrap{padding:0}
- .log .warn{font-size:10px}
+ .log .warn{font-size:12px}
  .log .warn{overflow-wrap:anywhere}
  .find .metric b{font-size:16px}
  .pitchBox .legend{gap:8px}

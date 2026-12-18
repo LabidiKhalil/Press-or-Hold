@@ -19,7 +19,7 @@ function findingCard(){
  const bar=([v,lo,hi])=>[v,lo,hi].every(Number.isFinite)?`<div class="range ${clear(lo,hi)?'isClear':''}" aria-hidden="true">
   <span class="span" style="left:${at(lo)};right:calc(100% - ${at(hi)})"></span><span class="dot" style="left:${at(v)}"></span></div>`:''
  return `<section class="panel finding flow" aria-labelledby="findingTitle"><span class="eyebrow">Main finding · all receptions · pressing compared with holding</span>
- <h2 id="findingTitle" class="heading-4">${finding}</h2>
+ <h2 id="findingTitle" class="heading-5">${finding}</h2>
  <div class="findingRows">${findingRows.map(([k,t],i)=>`<div class="findingRow"><span>${t}</span><b>${per100(...vals[i].slice(0,3))}</b>${bar(vals[i])}</div>`).join('')}</div>
  <div class="rangeKey" aria-hidden="true"><span>Fewer</span><span>0</span><span>More</span></div>
  <p class="note">${callsLine()}</p>${study.notes.map(n=>`<p class="warn">${escapeText(n)}</p>`).join('')}</section>`
@@ -28,8 +28,8 @@ function home(){
  const teams=new Set(games.map(g=>g[1])).size,fairN=Object.values(study.balance).filter(b=>b[1]).length
  const tiles=[[num(events.length),'receptions'],[games.length/2+' matches',teams+' teams'],[study.sample?'—':fairN,'fair situations get a call'],['Adjusted estimate','not proof']]
  main.innerHTML=`<div class="home stack"><div class="hero flow"><span class="eyebrow">Press or hold · A-League 2024/25</span>
- <h1 class="heading-2">The pass is on its way. Close down the receiver, or hold shape?</h1>
- <p class="lead">xPress compares ${num(events.length)} receptions from ${games.length/2} matches where the defending team either closed down the receiver or held its shape. It shows what tended to happen next, adjusted for the situation.</p>
+ <h1 class="heading-3">The pass is on its way. Close down the receiver, or hold shape?</h1>
+ <p class="lead body-2">xPress compares ${num(events.length)} receptions from ${games.length/2} matches where the defending team either closed down the receiver or held its shape. It shows what tended to happen next, adjusted for the situation.</p>
  <div class="row actions">${btn('tab','Plan a match '+icon('right'),'primary','data-id="5"')}${btn('tab','See the evidence','link','data-id="3"')}</div></div>
  ${study.sample?'<section class="panel"><p class="warn">Sample data: fictional practice examples, no findings.</p></section>':findingCard()}
  <div class="tiles">${tiles.map(([a,b])=>`<div class="tile"><b>${a}</b><span>${b}</span></div>`).join('')}</div>
@@ -38,7 +38,7 @@ function home(){
 function strip(){
  if(study.sample)return ''
  const [v,lo,hi]=study.effects.overall?.ladder_advanced||[]
- return `<p class="strip"><b>Main finding:</b> closing down stops attacks (${per100(v,lo,hi,false)} attacks moving 10 m forward or shooting). It rarely wins the ball straight away. ${btn('tab','Details','link','data-id="4"')}</p>`
+ return `<p class="strip body-4"><b>Main finding:</b> closing down stops attacks (${per100(v,lo,hi,false)} attacks moving 10 m forward or shooting). It rarely wins the ball straight away. ${btn('tab','Details','link','data-id="4"')}</p>`
 }
 // Setup writes straight into f.match (a games row: our team defending vs that opponent) and f.preset.
 const styles={'Gegenpress':'Win it back fast, high up the pitch.','Balanced':'Every outcome counts the same.',
@@ -57,7 +57,7 @@ function setup(){
  const fixtures=games.map((g,i)=>[g,i]).filter(([g])=>g[2]===team&&g[3]===opp)
  const own=teams.map(t=>[gameOf(t,rivals(t)[0]),escapeText(t)]),them=rivals(team).map(o=>[gameOf(team,o),escapeText(o)+' · '+count(o)+(count(o)>1?' matches':' match')])
  const style=presets.map((p,i)=>btn('style',`<b>${p}</b><span>${styles[p]||''}</span><small>Weighs most: ${weighsMost(p)}</small>`,'styleCard',`data-id="${i}" aria-pressed="${f.preset===i}"`)).join('')
- main.innerHTML=`<div class="setup stack"><div class="flow"><span class="eyebrow">Step 2 of 4</span><h1 class="heading-3">Set up your match</h1></div>
+ main.innerHTML=`<div class="setup stack"><div class="flow"><span class="eyebrow">Step 2 of 4</span><h1 class="heading-4">Set up your match</h1></div>
  <section class="panel flow"><h2>Who are you playing?</h2><div class="pairs">${pick('team','Your team',own,gameOf(team,rivals(team)[0]))}
  ${pick('opp','Opponent',them,gameOf(team,opp))}${fixtures.length>1?pick('fixture','Fixture',fixtures.map(([g,i])=>[i,g[4]]),f.match):''}</div>
  <p class="note">Clips come from your matches against this opponent. Calls come from the whole league: no team has enough matches for its own estimate.</p></section>
@@ -68,7 +68,7 @@ function setup(){
 const planTitle=()=>{const [,,team,opp]=games[f.match];return team+' vs '+opp+' · '+presets[f.preset]}
 function planHead(){
  const [v,lo,hi]=study.effects.overall?.ladder_advanced||[],example=per100(v,lo,hi,false)
- const guide=example.includes(' in 100')?`${example} = out of every 100 receptions like this, compared with holding shape. `:''
- return `<div class="planHead flow"><div class="row"><h1 class="heading-4">${escapeText(planTitle())}</h1>${btn('tab','Change','link','data-id="5"')}</div>
+ const guide=!study.sample&&example.includes(' in 100')?`${example} = out of every 100 receptions like this, compared with holding shape. `:''
+ return `<div class="planHead flow"><div class="row"><h1 class="heading-5">${escapeText(planTitle())}</h1>${btn('tab','Change','link','data-id="5"')}</div>
  <p class="note"><b>How to read this:</b> ${guide}Clear = the whole 95% range is on one side of zero.</p></div>`
 }

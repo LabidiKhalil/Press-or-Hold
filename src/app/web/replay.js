@@ -59,7 +59,7 @@ function paint(t){
   const us=(code<128)===(clip.team===home)
   if(code===roster[clip.receiver]||code===roster[clip.who])
    html+=`<circle cx="${x}" cy="${y}" r="3.1" fill="none" stroke="white" stroke-width=".36" stroke-dasharray="${us?'1 1':'0'}"/>`
-  html+=`<circle cx="${x}" cy="${y}" r="2" stroke="#15231b" stroke-width=".3" fill="${us?'white':'#79c1fe'}"/><text x="${x}" y="${y+.8}" text-anchor="middle" fill="#14231d" font-size="2.25" font-weight="750">${code%128}</text>`
+  html+=`<circle class="p" cx="${x}" cy="${y}" r="2" stroke="#15231b" stroke-width=".3" fill="${us?'white':'#79c1fe'}"/><text x="${x}" y="${y+.8}" text-anchor="middle" fill="#14231d" font-size="2.25" font-weight="700">${code%128}</text>`
  }
  $('#actors').innerHTML=html
  const slider=$('.control input')

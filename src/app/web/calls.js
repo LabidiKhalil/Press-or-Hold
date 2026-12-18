@@ -78,7 +78,7 @@ function card(id,old=null,hero=false,band=null){
  const present=!discussion(id)&&[g.lo,g.hi,g.m].every(Number.isFinite)
  const number=n=>50+48*n/scale+'%'
  const sure=btn('how',icon('info')+'How sure?','how',`data-id="${id}"`)
- const range=`<div><div class="rail" role="img" aria-label="${present?'95% range '+signed(g.lo)+' to '+signed(g.hi):'Range unavailable'}">
+ const range=`<div><div class="rail" role="img" aria-label="${present?'95% range. '+reason(g):'Range unavailable'}">
  <span class="interval" style="opacity:${+present};left:${number(g.lo)};width:${(g.hi-g.lo)*48/scale}%"></span>
  <span class="midpoint" style="opacity:${+present};left:${number(g.m)}"></span></div>
  <div class="scale"><span>Hold</span><span>Even</span><span>Press</span></div></div>`

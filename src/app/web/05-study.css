@@ -2,7 +2,7 @@
 .pair{grid-template-columns:1.55fr 1fr}
 .grid .trigger button{padding:0 4px;justify-content:flex-start;text-align:left;color:#fff}
 .grid .trigger button[data-active=true]{background:#454545;border-color:#adff69}
-.grid .trigger .warn{font-size:11px}
+.grid .trigger .warn{font-size:12px}
 .gridBox .row button{font-size:12px}
 .gridBox .grid .cell{min-height:40px}
 .gridBox .grid{row-gap:4px}
@@ -16,11 +16,11 @@ select{text-overflow:ellipsis}
 .meeting .panel h2{line-height:1.35}
 @media(min-width:1161px){
  .find .filters{grid-template-columns:3.85fr 1fr 1.05fr 1.1fr 1fr auto;gap:8px}
- .find .filters select{font-size:13px}
+ .find .filters select{font-size:14px}
  .A .results .examples .map{max-width:446px}
 }
 @media(max-width:1160px){.find .filters{grid-template-columns:repeat(4,1fr)}}
-@media(max-width:790px){.find .filters,.pair{grid-template-columns:1fr 1fr}.log td,.log th{font-size:11px}}
+@media(max-width:790px){.find .filters,.pair{grid-template-columns:1fr 1fr}.log td,.log th{font-size:12px}}
 @media(max-width:620px){
  .pair{grid-template-columns:1fr}
  .pair label{grid-column:1}
@@ -29,14 +29,14 @@ select{text-overflow:ellipsis}
  .grid .trigger button{padding:0}
 }
 .fair{font-size:12px;color:var(--sub);margin:4px 0 0}
-.why{font-size:13px;margin:6px 0 0}
+.why{font-size:14px;margin:8px 0 0}
 .calls{gap:8px;align-items:center}
-.callChip{padding:6px 10px;border:1px solid var(--line);border-radius:6px;font-size:13px}
+.callChip{padding:8px 12px;border:1px solid var(--line);border-radius:6px;font-size:14px}
 .grid .cell.Clip{border:1px solid var(--line);background:#2e2e2e;color:var(--sub)}
 .grid .cell.Clip .row{font-size:12px;color:#ddd}
 .grid .cell.Clip[data-active=true]{border-color:#fff;box-shadow:none}
 .legend{font-size:12px;color:var(--sub);margin:0}
-.noCall{font-size:13px;color:#ffcb86;margin:0}
+.noCall{font-size:14px;color:#ffcb86;margin:0}
 .callName .short{display:none}
 @media(max-width:620px){.callName .long{display:none}.callName .short{display:inline}}
-.metric{flex-wrap:wrap;column-gap:6px;row-gap:0}.metric b{white-space:nowrap}
+.metric{flex-wrap:wrap;column-gap:8px;row-gap:0}.metric b{white-space:nowrap}

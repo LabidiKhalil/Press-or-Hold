@@ -31,7 +31,7 @@ function updateGrid(){
   const id=gridId(study.triggers[el.dataset.i],+el.dataset.j),g=group(id),value=g.a+g.b
   el.dataset.id=id
   el.className='cell '+(discussion(id)?'Clip':tones[g.kind]);el.dataset.active=id===cell
-  el.setAttribute('aria-label',context(id)+', '+calls[g.kind]+', '+value+' cases. '+(discussion(id)?calls[4]+'. ':'')+(id===cell?' Selected':''))
+  el.setAttribute('aria-label',context(id)+', '+(discussion(id)?num(value)+' cases, clips. '+calls[4]:calls[g.kind]+', '+num(value)+' cases')+(id===cell?'. Selected':''))  // contains the visible text
   el.title=context(id)+' · '+g.a+' pressed, '+g.b+' held. '+reason(g)+(turnover(id)?' '+warning:'')
   if(discussion(id)){el.innerHTML=`<span class="row">${num(value)} cases</span><span class="small">clips</span>`;return}
   el.innerHTML=`<span class="row">${mark(g.kind)}</span><span class="small"><span title="${value} comparison cases">${num(value)}</span><span aria-label="${g.strength} of 3 strength bars" class="meter">${[1,2,3].map(n=>`<i class="${n<=g.strength?'on':''}"></i>`).join('')}</span></span>`
@@ -71,7 +71,7 @@ function zones(list){
   const p=rows.filter(m=>!m.action).length
   const tip=p+' pressed · '+(rows.length-p)+' held'
   return `<button class="zone" style="left:${x/113*100}%;top:${y/74*100}%;--share:${100*p/rows.length}%"
-   data-act="zone" data-keys="${rows.map(m=>m.key)}" aria-label="Review zone, ${tip}" title="${tip}"><b>${rows.length}</b></button>`
+   data-act="zone" data-keys="${rows.map(m=>m.key)}" aria-label="${rows.length} moments, ${tip}" title="${tip}"><b>${rows.length}</b></button>`
  }).join('')
 }
 function showSelection(key){
@@ -109,7 +109,7 @@ function update(fade=true){
  $$('.callChip').forEach(el=>el.setAttribute('aria-pressed',el.dataset.id===cell))
  card(cell,$('.summary'),true)
  $('.examples').innerHTML=examples(list)
- if(fade&&!reduced.matches)$$('.map,.cell .small,.metric b').forEach(el=>el.animate([{opacity:.5},{opacity:1}],{duration:180}))
+ if(fade&&!reduced.matches)$$('.map,.cell .small,.metric b').forEach(el=>el.animate([{opacity:.5},{opacity:1}],{duration:300,easing:'cubic-bezier(.22,1,.36,1)'}))
 }
 function pickCall(id,j){
  axis='third';f.trigger=-1;f.third=j;f.height=-1

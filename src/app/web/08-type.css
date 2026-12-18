@@ -1,0 +1,31 @@
+/* Type scale (12/14/16/18/20/24/30/36/48/60 px, Manrope 400-700), states and motion. Loaded last. */
+.heading-1,.heading-2,.heading-3,.heading-4,.heading-5,.heading-6{font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+.heading-1{font-size:60px;line-height:64px}.heading-2{font-size:48px;line-height:56px}.heading-3{font-size:36px;line-height:40px}
+.heading-4{font-size:30px;line-height:36px}.heading-5{font-size:24px;line-height:32px}.heading-6{font-size:20px;line-height:28px}
+.title-1,.title-2,.title-3,.title-4{font-weight:600}
+.title-1{font-size:24px;line-height:32px}.title-2{font-size:20px;line-height:28px}.title-3{font-size:18px;line-height:24px}.title-4{font-size:16px;line-height:24px}
+.body-1{font-size:20px;line-height:32px}.body-2{font-size:18px;line-height:28px}.body-3{font-size:16px;line-height:24px}
+.body-4{font-size:14px;line-height:20px}.body-5{font-size:14px;line-height:20px;font-weight:600}.body-6{font-size:12px;line-height:16px}
+.button-md{font-size:14px;font-weight:600}.button-sm{font-size:12px;font-weight:600}
+.caption-1{font-size:14px;font-weight:500}.caption-2{font-size:12px;font-weight:600}.caption-3{font-size:12px;font-weight:500}
+.caption-4{font-size:12px;font-weight:400}.caption-5{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+h1,h2,h3,h4,h5,h6{text-wrap:balance}
+p,li,td,.note{text-wrap:pretty}
+*{font-style:normal}
+/* States: every button and link gets hover, a press scale and a visible focus ring. */
+button,a{transition:background-color var(--ease),border-color var(--ease),color var(--ease),opacity var(--ease),transform var(--ease)}
+button:not(.dot):not(.zone):active,a:active{transform:scale(.98)}
+.map .zone:active{transform:translate(-50%,-50%) scale(.98)}
+button:focus-visible,a:focus-visible,select:focus-visible{outline:2px solid var(--text);outline-offset:2px}
+button.primary:hover,nav button[aria-current]:hover{filter:none;background:#6bff8f}
+.skip{border-radius:8px}
+/* Nested radius: inner = outer - gap. Header 16 outer, 8 gap -> 8 inner. */
+header.glass{border-radius:16px;padding:8px 16px}
+nav button,.steps button{border-radius:8px}
+.panel,.tile,.strip,.glass:not(header){border-radius:16px}
+.tile{padding:16px}
+button.styleCard{border-radius:12px}
+/* Readable jersey numbers on small screens (SVG user units). */
+@media(max-width:620px){#film text{font-size:2.8px}#film circle.p{r:2.5px}}
+@media(prefers-reduced-motion:reduce){button:not(.dot):not(.zone):active,a:active{transform:none}}
+@media(max-width:620px){.home .heading-3{font-size:30px;line-height:36px}.home,.setup{padding:24px 0 32px}.setup .heading-4,.finding .heading-5{font-size:24px;line-height:32px}}

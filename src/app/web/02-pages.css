@@ -1,9 +1,9 @@
-.drawer{padding:20px;display:grid;gap:16px}
-.drawer .summary,.reveal .summary{grid-template-columns:1fr;padding:0;border:none;background:none;box-shadow:none;backdrop-filter:none;gap:16px}
+.drawer{padding:24px;display:grid;gap:16px}
+.drawer .summary,.reveal .summary{grid-template-columns:1fr;padding:0;border:none;background:none;box-shadow:none;gap:16px}
 .drawer .gains,.reveal .gains{border-left:none;border-top:1px solid var(--line);padding:16px 0 0}
 .drawer .verdict,.reveal .verdict{font-size:20px}
 .drawer .field{max-height:34vh}
-@media(max-height:800px){.drawer #film{max-width:39vh}.drawer .control{gap:6px}.drawer>.summary .gains{gap:8px;padding-top:8px}}
+@media(max-height:800px){.drawer #film{max-width:39vh}.drawer .control{gap:8px}.drawer>.summary .gains{gap:8px;padding-top:8px}}
 .close{padding:4px}
 .rule{border-top:1px solid var(--line);padding-top:16px}
 p{line-height:1.55}
@@ -13,7 +13,7 @@ p.muted,.muted,.copy p{color:var(--sub)}
 .copy{display:grid;gap:12px}
 .meeting{grid-template-columns:1.45fr 1fr}
 .meeting .panel,.meeting .glass{display:grid;gap:16px}
-.big{font-size:22px;font-weight:650;letter-spacing:-.4px}
+.big{font-size:24px;font-weight:700;letter-spacing:-.4px}
 .vote button{flex:1}
 .control input{flex:1;min-width:60px;accent-color:#e4e4e4;margin:0}
 .control button{padding:4px 8px;font-size:12px}
@@ -34,10 +34,10 @@ p.muted,.muted,.copy p{color:var(--sub)}
 .A .results .examples>.panel:nth-child(2){grid-column:1/-1}
 body:has(dialog[open]){overflow:hidden}
 .A .grid{row-gap:8px}
-.A .cell{padding:10px 8px}
-.A .find .verdict .badge{font-size:26px}
+.A .cell{padding:12px 8px}
+.A .find .verdict .badge{font-size:24px}
 .ringKey{display:inline-block;width:14px;height:14px;border:1.5px solid white;border-radius:50%}
-@media(min-width:1240px){.A .find .verdict{font-size:23px}}
+@media(min-width:1240px){.A .find .verdict{font-size:24px}}
 .filters label{color:#d4d4d4}
 .B .find>.stack,.B .results{gap:24px}
 
@@ -109,10 +109,10 @@ nav button{flex:1;padding:8px 4px;white-space:nowrap}
 .filters{grid-template-columns:1fr 1fr;gap:8px}
 .filters label:first-of-type,.filters label:nth-of-type(2){grid-column:span 2}
 nav button{flex:1 0 35%}
-.grid{grid-template-columns:1fr 1fr 1fr;gap:6px}
+.grid{grid-template-columns:1fr 1fr 1fr;gap:8px}
 .grid .trigger{grid-column:1/-1;flex-direction:row;justify-content:flex-start;flex-wrap:wrap}
 .grid>.small:first-child{display:none}
-.cell{padding:6px 4px;justify-content:flex-start}
+.cell{padding:8px 4px;justify-content:flex-start}
 .cell .row{flex-wrap:wrap;gap:2px}
 .cell .small{flex-wrap:wrap;gap:4px}
 .panel,.glass,.drawer{padding:12px}
