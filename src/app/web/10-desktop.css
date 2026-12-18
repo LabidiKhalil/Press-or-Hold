@@ -39,7 +39,7 @@
  .subtabs{padding-top:0}
  main:has(.meeting,.playerLayout,.evidence){display:flex;flex-direction:column}
  .A .meeting,.playerLayout,.evidence{flex:1;min-height:0;align-items:stretch}
- .meeting>.panel,.playerLayout>.stack,.evidence>.stack{min-height:0;overflow:auto}
+ .meeting>.panel,.playerLayout>.stack,.evidence>.stack{min-height:0;overflow:auto;align-content:start}
  .playerLayout .examples{display:grid;grid-template-rows:auto minmax(0,1fr);gap:16px;min-height:0}
  .playerLayout .examples .map{max-width:480px}
  .playerLayout .log{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
