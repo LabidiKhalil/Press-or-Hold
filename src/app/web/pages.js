@@ -10,7 +10,7 @@ function meeting(){
  <div class="between"><h2>${matches[f.match]} · ${m.time}</h2>${btn('next','Next moment '+icon('right'))}</div>
  ${movie(m,!revealed)}
  <div class="between"><b>${m.tags.map(trigger).join(' · ')||'Other'} · ${third(m.third)} third</b><span class="small">${m.line+' line'} · ${presets[f.preset]}</span></div>
- ${check(id)}<p class="note">${disclaimer}</p></section>
+ ${check(id)}<p class="note">${disclaimer}</p>${coachNote(eventCell(m))}</section>
  ${!revealed?`<section class="panel"><div class="eyebrow">Group vote · ${presets[f.preset]}</div>
  <h2 class="big">Do we press the receiver or hold our shape?</h2>
  <p class="muted">${priorities[presets[f.preset]]} Who covers the inside pass if we step out?</p>

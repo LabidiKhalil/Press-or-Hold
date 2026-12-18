@@ -9,10 +9,13 @@ import json
 from pathlib import Path
 
 import pandas as pd
+import yaml
 
 from src.app.contract import AppData, GOAL_TEXT, THIRD_TEXT, TRIGGER_TEXT
 from src.app.weights import effective
 from src.config import resolve
+
+PLAYBOOK = resolve("configs/playbook.yaml")  # coaching text for the app only; never read by the build
 
 AGG = resolve("data/aggregates")
 
@@ -72,6 +75,7 @@ def payload(data: AppData, folder: Path = AGG) -> dict:
                   triggers=list(TRIGGER_TEXT), thirds=list(THIRD_TEXT), goals=GOAL_TEXT,
                   fps=data.settings["frames_per_second"], bands=data.settings["effects"]["line_bands"],
                   window=data.settings["treatment"]["definitions"]["main"]["window_seconds"],
+                  playbook=yaml.safe_load(PLAYBOOK.read_text(encoding="utf-8")) if PLAYBOOK.exists() else {},
                   notes=data.notes if data.is_sample else missing, checks={} if data.is_sample else _checks(folder))
     # Browser JSON has no NaN. Missing values must never become zero.
     return json.loads(pd.Series(result, dtype=object).to_json(force_ascii=False, double_precision=12))

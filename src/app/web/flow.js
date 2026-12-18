@@ -72,3 +72,13 @@ function planHead(){
  return `<div class="planHead flow"><div class="row"><h1 class="heading-5">${escapeText(planTitle())}</h1>${btn('tab','Change','link','data-id="5"')}</div>
  <p class="note"><b>How to read this:</b> ${guide}Clear = the whole 95% range is on one side of zero.</p></div>`
 }
+// Coaching notes: football text from configs/playbook.yaml. Shown apart from the evidence; never changes a number.
+function coachNote(id){
+ const key=id.split('|').find(k=>study.triggers.includes(k)),n=study.playbook?.[key]
+ if(!n)return ''
+ return `<aside class="coach flow" aria-label="Coaching note"><div class="between"><span class="caption-5">Coaching note · ${escapeText(n.name)}</span><span class="caption-3">${escapeText(n.status||'')}</span></div>
+ <p class="body-4">${escapeText(n.football)} <b>Risk:</b> ${escapeText(n.risk)}</p>
+ <p class="body-6"><b>Watch:</b> ${(n.watch||[]).map(escapeText).join(' · ')}</p>
+ <p class="body-4"><b>Ask:</b> ${escapeText(n.meeting_question)}</p>
+ <p class="note">Coaching notes are football knowledge, not results from the data.</p></aside>`
+}

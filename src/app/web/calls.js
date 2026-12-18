@@ -89,7 +89,7 @@ function card(id,old=null,hero=false,band=null){
  <p class="explain ${discussion(id)?'warn':''}"><strong>${presets[f.preset]}.</strong> ${turnover(id)?warning:!balanced(id)?unfair(id):priorities[presets[f.preset]]}</p>${why(g)}${fair(id)}</div>
  <div class="support"><div class="between"><h3>95% range</h3>${sure}</div>${range}
  <p class="reason">${reason(g)}</p>
- <div class="sample"><b>${num(g.a+g.b)} cases¹</b><span>${num(g.a)} pressed · ${num(g.b)} held</span></div></div>${gains}`:
+ <div class="sample"><b>${num(g.a+g.b)} cases¹</b><span>${num(g.a)} pressed · ${num(g.b)} held</span></div></div>${gains}${coachNote(id)}`:
  `<div class="left"><div class="between"><span class="small">${presets[f.preset]} · ${band} line</span>${sure}</div>
  <div class="verdict" aria-live="polite"><span>${context(id)}:</span><span class="badge">${mark(g.kind,20)}</span></div>
  ${check(id)}${why(g)}${fair(id)}<div class="between small"><b>95% range</b><span>${reason(g)}</span></div>${range}

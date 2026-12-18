@@ -41,3 +41,6 @@ button.styleCard small{color:var(--sub)}
 button.styleCard[aria-pressed=true]{background:var(--solid);color:var(--text);border-color:var(--press);box-shadow:inset 0 0 0 1px var(--press)}
 button.styleCard[aria-pressed=true] b{color:var(--press)}
 .planHead{padding-top:24px;gap:4px}.planHead .row{gap:8px}
+.coach{grid-column:1/-1;padding:12px 16px;border:1px dashed var(--sub);border-radius:12px;background:var(--mat);gap:8px}
+.coach .caption-5{color:var(--hold)}
+.coach .caption-3{color:var(--sub)}

@@ -58,3 +58,13 @@ def test_module_sizes():
     long = {p.name: len(p.read_text(encoding="utf-8").splitlines()) for p in APP.glob("*.py")
             if len(p.read_text(encoding="utf-8").splitlines()) > 150}
     assert not long, long
+
+
+def test_playbook_never_reaches_the_build():
+    """Coaching notes are football text: only the app may read configs/playbook.yaml."""
+    from src.config import load_settings
+    root = APP.parents[1]
+    readers = [p for p in [*root.glob("scripts/*.py"), *root.glob("src/**/*.py")]
+               if "playbook" in p.read_text(encoding="utf-8") and p.parent != APP]
+    assert not readers, readers
+    assert "playbook" not in load_settings()
