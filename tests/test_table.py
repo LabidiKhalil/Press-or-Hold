@@ -4,7 +4,6 @@ Small hand-made examples check the logic. The last test checks the real
 table if it has been built (it is skipped otherwise).
 """
 
-from pathlib import Path
 
 import pandas as pd
 import pytest

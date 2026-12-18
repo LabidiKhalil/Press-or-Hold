@@ -2,7 +2,6 @@
 
 from pathlib import Path
 
-import pandas as pd
 import pytest
 
 from src.app.adapter import NEEDED, load_app_data
@@ -44,7 +43,9 @@ def test_missing_tables_fall_back_to_sample(tmp_path, monkeypatch):
     assert load_app_data("sample").is_sample
 
 
+@pytest.mark.slow  # starts a Streamlit app; run with `pytest -m slow`
 def test_streamlit_hosts_sample_workspace():
+    pytest.importorskip("streamlit")
     from streamlit.testing.v1 import AppTest
     at = AppTest.from_file(str(APP / "main.py"), default_timeout=120)
     at.query_params["sample"] = "1"
