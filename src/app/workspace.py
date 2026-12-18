@@ -67,7 +67,7 @@ def payload(data: AppData, folder: Path = AGG) -> dict:
         decisions[r.preset][r.cell] = [r.label, r.score, r.lo, r.hi, r.n_pressed, r.n_held]
     balance, missing = ({}, []) if data.is_sample else _balance(folder)
     result = dict(sample=data.is_sample, balance=balance, games=games, events=_moments(data), players=data.player_names,
-                  playerRanges=players, decisions=decisions, effects=effects, rules=data.settings["calls"],
+                  playerRanges=players, decisions=decisions, effects=effects, rules={**data.settings["calls"], "balance_limit": data.settings["checks"]["turnover"]["max_smd"]},
                   weights={p: effective(data, profile) for p, profile in profiles.items()},
                   triggers=list(TRIGGER_TEXT), thirds=list(THIRD_TEXT), goals=GOAL_TEXT,
                   fps=data.settings["frames_per_second"], bands=data.settings["effects"]["line_bands"],

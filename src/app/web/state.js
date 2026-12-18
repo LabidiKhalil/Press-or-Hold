@@ -35,7 +35,8 @@ const select=(key,label,options,value,all='')=>`<label>${label}<select id="${key
 
 let study, matches, heights, presets, stamp, games, events, player, players
 let page=0, vote=-1, revealed=false, moment, cell, axis='third'
-const start={match:0,preset:1,third:1,trigger:1,height:-1,action:-1}
+// Opens on Middle third · all triggers: a group that passes the balance check.
+const start={match:0,preset:1,third:1,trigger:-1,height:-1,action:-1}
 let f={...start}
 const keys=['mid','team','event','minute','x','y','third','line','tags','action','who','regain',
  'advanced','kept','period','decision','arrival','receiver','fallback','shot']

@@ -38,6 +38,7 @@ document.addEventListener('click',e=>{
   $('.gridBox').outerHTML=grid();update();$(`[data-mode="${axis}"]`).focus({preventScroll:true});break
  case 'trigger':choose(+el.dataset.i);break
  case 'cell':choose(+el.dataset.i,+el.dataset.j);break
+ case 'call':pickCall(id,+el.dataset.j);break
  case 'zone':
   playlist=el.dataset.keys.split(',').map(k=>events[k]);replay(playlist[0],false);break
  case 'watch':replay(matchesHere()[0]);break

@@ -1,6 +1,6 @@
 // Display only the saved call and its exact group. No fallback to a stronger result.
 const names=['PRESS','HOLD','NO CLEAR EDGE','NOT ENOUGH EVIDENCE']
-const mark=(kind,size=16)=>`<span class="shape">${icon(tones[kind],size)}</span><span class="callName">${calls[kind]}</span>`
+const mark=(kind,size=16)=>`<span class="shape">${icon(tones[kind],size)}</span><span class="callName">${kind===4?'<span class="long">'+calls[4]+'</span><span class="short">Discuss</span>':calls[kind]}</span>`
 const turnover=id=>id.split('|').includes('after_turnover')&&!study.sample&&study.checks.turnover==='DROP'
 // Same balance rule for every group (scripts/run_balance.py). No balance row = fails (safe default).
 const balanced=id=>study.sample||!!study.balance[id]?.[1]
@@ -9,7 +9,11 @@ const smd=id=>Number.isFinite(study.balance[id]?.[0])?study.balance[id][0].toFix
 const unfair=id=>'Pressed and held moments were too different before the pass (balance '+smd(id)+')'
 const discussion=id=>turnover(id)||!balanced(id)
 const check=id=>turnover(id)?`<p class="warn">Turnover · ${warning}</p>`:!balanced(id)?`<p class="warn">Discussion only · ${unfair(id)}</p>`:''
-const fair=id=>study.sample||discussion(id)?'':`<p class="fair">Fair comparison · balance ${smd(id)}</p>`
+function fair(id){
+ if(study.sample||discussion(id))return ''
+ const limit=study.rules.balance_limit,close=study.balance[id][0]>=.95*limit
+ return `<p class="fair">${close?`Balance ${smd(id)}, just inside the ${limit.toFixed(2)} rule.`:`Fair comparison · balance ${smd(id)}`}</p>`
+}
 function group(id){
  const [label,m,lo,hi,a,b]=study.decisions[presets[f.preset]][id]||[names[3],null,null,null,0,0]
  const kind=discussion(id)?4:names.indexOf(label)
@@ -60,9 +64,10 @@ function tradeoffs(g){
    results.push({key,value,lo,hi,benefit:value*good})
   }
  }
+ if(!study.sample&&!balanced(g.id))return `<div class="gains"><p class="noCall">No call: comparison not fair (balance ${smd(g.id)})</p></div>`
  const list=positive=>results.filter(r=>(r.benefit>0)===positive)
   .sort((a,b)=>Math.abs(b.value)-Math.abs(a.value)).slice(0,2).map(r=>
-   `<div class="metric"><b>${per100(r.value,r.lo,r.hi)}</b> ${outcomes[r.key]}</div>`
+   `<div class="metric"><b>${per100(r.value,r.lo,r.hi,false)}</b><span>${outcomes[r.key]} (${per100(r.value,r.lo,r.hi).split(' (')[1]}</span></div>`
   ).join('')||'<p class="note">No clear difference shown</p>'
  return `<div class="gains"><div class="small"><strong>Pressing compared with holding</strong> · out of 100 similar cases</div>
  <div class="columns"><div><h3>What you gain</h3>${list(true)}</div><div><h3>What it costs</h3>${list(false)}</div></div>
@@ -104,7 +109,7 @@ function detail(id){
  const g=group(id),ws=study.weights[presets[f.preset]]
  const rows=Object.entries(study.effects[id]||{}).filter(([k])=>ws[k]).map(([k,[v,l,h]])=>{
   const change=k==='epv_delta'?`${fmt(v,4)} (${fmt(l,4)} to ${fmt(h,4)})`:per100(v,l,h)
-  return `<tr><td>${outcomes[k]}</td><td>${(100*ws[k]).toFixed(0)} in 100</td><td>${change}</td><td>${verdict(l,h)}</td></tr>`
+  return `<tr><td>${outcomes[k]}</td><td>${Math.round(100*ws[k])}%</td><td>${change}</td><td>${verdict(l,h)}</td></tr>`
  }).join('')
  return `<div class="flow"><h2>${context(id)}</h2>${check(id)}
  <p>${presets[f.preset]} · ${reason(g)}</p>

@@ -29,7 +29,7 @@ function playerPage(){
  const [v,lo,hi,a,b]=study.playerRanges[who.who]||[null,null,null,0,0]
  const limited=n<study.rules.min_cases||Math.min(a,b)<study.rules.min_cases||[v,lo,hi].includes(null)
  main.innerHTML=title('Player review',disclaimer)+`<div class="playerLayout">
- <div class="stack"><div class="filters glass columns">${select('player','Nearest defender',players.map(m=>m.person),player)}${select('height','Line height',heights,f.height,'All lines') }${select('match','Defending team first',matches,f.match)}</div>
+ <div class="stack"><div class="filters glass columns">${select('player','Nearest defender',players.map(m=>m.person),player)}${select('height','Line height',heights,f.height,'All lines') }${select('match','Match',matches,f.match)}</div>
  <section class="panel flow"><span class="eyebrow">Nearest at the decision · team actions</span><h2 class="big">${who.person} · ${n} moments</h2>
  <div class="counts"><span class="Press" style="width:${100*p/(n||1)}%"></span><span class="Hold" style="width:${100*(n-p)/(n||1)}%"></span></div>
  <div class="between"><div class="row">${tag({action:0})} ${p}</div><div class="row">${tag({action:1})} ${n-p}</div></div>
