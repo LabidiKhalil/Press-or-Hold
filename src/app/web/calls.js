@@ -4,7 +4,8 @@ const mark=(kind,size=16)=>`<span class="shape">${icon(tones[kind],size)}</span>
 const turnover=id=>id.split('|').includes('after_turnover')&&!study.sample&&study.checks.turnover==='DROP'
 // Same balance rule for every group (scripts/run_balance.py). No balance row = fails (safe default).
 const balanced=id=>study.sample||!!study.balance[id]?.[1]
-const smd=id=>Number.isFinite(study.balance[id]?.[0])?study.balance[id][0].toFixed(2):'not available'
+// 3 decimals: 0.0994 must not read as the 0.10 limit.
+const smd=id=>Number.isFinite(study.balance[id]?.[0])?study.balance[id][0].toFixed(3):'not available'
 const unfair=id=>'Pressed and held moments were too different before the pass (balance '+smd(id)+')'
 const discussion=id=>turnover(id)||!balanced(id)
 const check=id=>turnover(id)?`<p class="warn">Turnover · ${warning}</p>`:!balanced(id)?`<p class="warn">Discussion only · ${unfair(id)}</p>`:''
@@ -31,11 +32,11 @@ const outcomes={regain_2s:'ball won back within 2 s',regain_5s:'ball won back wi
 // Always pressing compared with holding, as counts out of 100 similar cases. Never % or points.
 const clear=(lo,hi)=>lo*hi>0
 const verdict=(lo,hi)=>clear(lo,hi)?'Clear':'No real difference'
-function per100(v,lo,hi){
+function per100(v,lo,hi,range=true){
  if([v,lo,hi].some(n=>!Number.isFinite(n)))return '—'
  if(!clear(lo,hi))return 'No real difference'
  const n=Math.round(Math.abs(v)*100),[a,b]=[lo,hi].map(x=>Math.round(Math.abs(x)*100)).sort((x,y)=>x-y)
- return `${n||'under 1'} ${v<0?'fewer':'more'} in 100 (${a} to ${b})`
+ return `${n||'under 1'} ${v<0?'fewer':'more'} in 100`+(range?` (${a} to ${b})`:'')
 }
 function why(g){
  if(g.kind>1)return ''
@@ -47,7 +48,7 @@ function why(g){
   if(!best||part>best.part)best={k,v,lo,hi,part}
  }
  if(!best||best.part<=0)return ''
- const size=best.k==='epv_delta'?verdict(best.lo,best.hi):per100(best.v,best.lo,best.hi)
+ const size=best.k==='epv_delta'?verdict(best.lo,best.hi):per100(best.v,best.lo,best.hi,false)
  return `<p class="why">Why: ${outcomes[best.k]} (${size})</p>`
 }
 function tradeoffs(g){
