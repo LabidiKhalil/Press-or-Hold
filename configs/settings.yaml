@@ -5,7 +5,7 @@ data:
   # Where the SkillCorner open data lives. If the folder has no data yet,
   # the build downloads it from GitHub into this folder.
   dir: data/matches
-  source_url: https://raw.githubusercontent.com/SkillCorner/opendata/master/data
+  source_url: https://raw.githubusercontent.com/SkillCorner/opendata/4340d27/data
 
 pitch:
   length: 105.0
@@ -34,7 +34,8 @@ excluded_start_types:
 treatment:
   # pressed = an on-ball engagement STARTS between the decision time and
   # reception + window. Started before the decision time = "already pressing";
-  # started only after the window = "late". Both are left out of the main run.
+  # started only after the window = "late". "Already" is left out of the main run;
+  # "late" counts as held (late_as_held below).
   # The engagement's result and the possession's outcome are never used here.
   # The five definitions below feed the robustness rule (a goal must agree in 4 of 5).
   # Changed after seeing round-2 results (approved by Khalil): a press starting after the
