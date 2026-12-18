@@ -35,7 +35,7 @@ function playerPage(){
  <div class="between"><div class="row">${tag({action:0})} ${p}</div><div class="row">${tag({action:1})} ${n-p}</div></div>
  <p>The team may have sent a different player to press. These counts describe the team when ${who.person} was closest to the receiver.</p>
  ${limited?`<div class="Thin"><span class="badge">${mark(3)}</span></div><p class="note">Fewer than ${study.rules.min_cases} shown or too few cases per action across matches. No individual conclusion.</p>`:
- `<h3>Team regains in 5 s · all matches and line heights</h3><p>Press minus hold ${fmt(v*100)} points (95% range ${fmt(lo*100)} to ${fmt(hi*100)}). ${a} pressed, ${b} held.</p>`}
+ `<h3>Team regains in 5 s · all matches and line heights</h3><p>Pressing compared with holding: ${per100(v,lo,hi)}. ${a} pressed, ${b} held.</p>`}
  <div class="rule flow"><h3>Review together</h3><p>Who could cover the inside pass? What changed when the receiver took a first touch?</p>
  <p class="note">Replays use a situation group across all defenders. The first matching trigger in the grid is shown, or the third alone.</p></div></section></div>
  <section class="examples stack">${examples(list)}</section></div>`
@@ -46,16 +46,16 @@ function evidence(){
  `<p>${num(rows)} receptions in ${games.length/2} matches. ${num(pressed)} pressed, ${num(rows-pressed)} held. ${c.trim} lacked comparable press probabilities and are excluded from estimates.</p>
  <p>Calibration ${c.calibration?'passed':'failed'}. With actions shuffled within matches, ${(100*c.placebo.pooled_false_positive_share).toFixed(1)}% of ranges missed zero. The pooled placebo rule ${c.placebo.ok?'passed':'failed'}.</p>
  <p class="warn">${c.turnover==='DROP'?'Turnovers failed a check. Discussion only.':'Turnovers are exploratory.'}</p>
- <p>Drop late presses instead and the 5 s regain difference is ${fmt(100*c.sensitivity[0])} points (95% range ${fmt(100*c.sensitivity[1])} to ${fmt(100*c.sensitivity[2])}). The late rule and placebo criterion changed after seeing earlier results.</p>`
+ <p>Drop late presses instead and the 5 s regain difference is: ${per100(...c.sensitivity)}. The late rule and placebo criterion changed after seeing earlier results.</p>`
  main.innerHTML=title('Evidence',disclaimer)+`<div class="evidence">
  <div class="stack"><section class="panel flow"><h2>When does a press count?</h2><p>${timing}</p>
  <div class="timing"><div><b>Decision</b><small>End of previous possession.</small></div><div><b>Arrival</b><small>Opponent takes possession.</small></div><div><b>+1 second</b><small>Press window closes.</small></div></div>
  <p>Pressure already underway at the decision is excluded. A later start counts as held. If the preceding end was unavailable or more than 3 s earlier, the decision is set 0.5 s before reception. Restarts and recoveries may have no pass.</p>
  <p>Tracking is sampled and interpolated for replay. The receiver’s location at the decision defines the third. We defend the left goal. Low is below ${study.bands[0]} m and high is above ${study.bands[1]} m.</p></section>
  <section class="panel flow"><h2>Coverage and checks</h2>${checks}</section></div>
- <div class="stack"><section class="panel flow"><h2>What changed when teams pressed?</h2><p>All situations · percentage points with 95% ranges</p>
- <table><thead><tr><th>Outcome</th><th>Press − hold</th><th>95% range</th></tr></thead><tbody>${Object.entries(study.effects.overall).filter(([g])=>g!=='epv_delta').map(([g,[v,l,h]])=>`<tr><td>${outcomes[g]}</td><td>${fmt(100*v)}</td><td>${fmt(100*l)} to ${fmt(100*h)}</td></tr>`).join('')}</tbody></table>
- <p class="note">¹ The attack advanced at least 10 m or shot without a regain by 15 seconds. “Indirect loss” excludes a direct win by the presser. Wide endings and backward or long passes do not prove pressure forced the action.</p></section>
+ <div class="stack"><section class="panel flow"><h2>What changed when teams pressed?</h2><p>All situations · pressing compared with holding, out of 100 similar cases</p>
+ <table><thead><tr><th>Outcome</th><th>Change (95% range)</th><th>Verdict</th></tr></thead><tbody>${Object.entries(study.effects.overall).filter(([g])=>g in study.goals&&g!=='epv_delta').map(([g,[v,l,h]])=>`<tr><td>${outcomes[g]}</td><td>${per100(v,l,h)}</td><td>${verdict(l,h)}</td></tr>`).join('')}</tbody></table>
+ <p class="note">Attacks moving 10 m forward or shooting: no regain by 15 seconds. “Lost the ball without a tackle” excludes a direct win by the presser. Wide endings and backward or long passes do not prove pressure forced the action.</p></section>
  <section class="panel flow"><h2>How to read a call</h2><p>We adjust for observed differences using press probabilities and separate outcome models. Five folds keep matches together. Ranges resample matches 200 times. The analysis is observational, from one league. Hidden cover, instructions and intent may explain part of a difference.</p>
  <p>Profiles are judgement calls. Only eligible outcomes with consistent evidence under at least four of five definitions carry weight. A call uses one group at a time. Filtering examples by another dimension does not create a three-way estimate.</p>
  ${btn('how',icon('info')+'How sure? · '+context(cell),'',`data-id="${cell}"`)}

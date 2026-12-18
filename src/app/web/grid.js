@@ -27,7 +27,7 @@ function updateGrid(){
   const id=gridId(study.triggers[el.dataset.i],+el.dataset.j),g=group(id),value=g.a+g.b
   el.dataset.id=id
   el.className='cell '+tones[g.kind];el.dataset.active=id===cell
-  el.setAttribute('aria-label',context(id)+', '+calls[g.kind]+', '+value+' cases. '+(turnover(id)?warning:'')+(id===cell?' Selected':''))
+  el.setAttribute('aria-label',context(id)+', '+calls[g.kind]+', '+value+' cases. '+(discussion(id)?calls[4]+'. ':'')+(id===cell?' Selected':''))
   el.title=context(id)+' · '+g.a+' pressed, '+g.b+' held. '+reason(g)+(turnover(id)?' '+warning:'')
   el.innerHTML=`<span class="row">${mark(g.kind)}</span><span class="small"><span title="${value} comparison cases">${num(value)}</span><span aria-label="${g.strength} of 3 strength bars" class="meter">${[1,2,3].map(n=>`<i class="${n<=g.strength?'on':''}"></i>`).join('')}</span></span>`
  })
@@ -81,9 +81,18 @@ function examples(list){
  <div class="panel flow log"><div class="between"><h2>Moment log</h2><span class="small">${timing}</span></div><div class="tableWrap"><table><thead><tr><th>Time</th><th>Trigger</th><th>Third</th><th>Action</th>${page===0?'<th class="extra">Nearest defender</th><th class="extra">What happened</th>':''}</tr></thead><tbody>
  ${list.map(m=>`<tr class="moment" data-act="replay" data-key="${m.key}" data-id="${eventCell(m)}"><td>${btn('replay',icon('play',14)+m.time,'',`aria-label="Replay at ${m.time}" data-key="${m.key}"`)}</td><td>${m.tags.map(trigger).join(' · ')||'Other'}${check(eventCell(m))}</td><td>${third(m.third)} · ${m.line} line</td><td>${tag(m)}</td>${page===0?`<td class="extra">${m.person}</td><td class="extra">${m.outcome}</td>`:''}</tr>`).join('')}</tbody></table></div></div>`
 }
+function banner(){
+ if(study.sample)return ''
+ const o=study.effects.overall||{},b=Object.values(study.balance)
+ const rows=[['ladder_advanced','Attacks moving 10 m forward or shooting'],['regain_10s','Ball won back within 10 s'],['regain_2s','Ball won back within 2 s']]
+ return `<section class="banner panel" aria-label="Main finding"><h2>Closing down stops attacks. It rarely wins the ball straight away.</h2>
+ <div class="bannerRows">${rows.map(([k,t])=>{const [v,lo,hi]=o[k]||[];return `<div><span>${t}</span><b>${per100(v,lo,hi)}</b></div>`}).join('')}</div>
+ <p class="note">Adjusted estimate from ${games.length/2} A-League matches, not proof. Only passes that reached the receiver are counted. ${b.filter(x=>x[1]).length} of ${b.length} situations are fair enough for a call.</p>
+ ${study.notes.map(n=>`<p class="warn">${escapeText(n)}</p>`).join('')}</section>`
+}
 function title(name,sub){return `<div class="title between"><h1>${name}</h1><p>${sub}</p></div>`}
 function find(){
- cell=selectedCell();main.innerHTML=`<div class="find stack">${filters()}${card(cell,null,true)}
+ cell=selectedCell();main.innerHTML=`<div class="find stack">${banner()}${filters()}${card(cell,null,true)}
  <div class="results">${grid()}<section class="examples stack"></section></div></div>
  <p class="note rule" style="margin-top:24px">Match and team action filter the examples. The grid always compares both actions. Thirds are measured from our goal.</p>`
  update(false)

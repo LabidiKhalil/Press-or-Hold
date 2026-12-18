@@ -40,6 +40,15 @@ def _checks(folder: Path) -> dict:
             "sensitivity": [late[k] for k in ("effect", "lo", "hi")]}
 
 
+def _balance(folder: Path) -> tuple[dict, list]:
+    """cell -> [max_smd, passes] from scripts/run_balance.py. Missing file: every group fails."""
+    path = folder / "balance.csv"
+    if not path.exists():
+        return {}, ["balance.csv is missing, so every group is shown as discussion only. Run scripts/run_balance.py."]
+    b = pd.read_csv(path)
+    return {r.cell: [r.max_smd, bool(r.passes)] for r in b.itertuples()}, []
+
+
 def payload(data: AppData, folder: Path = AGG) -> dict:
     """Pass through calls exactly, including cells with inadequate samples."""
     effects, players, games = {}, {}, []
@@ -47,8 +56,8 @@ def payload(data: AppData, folder: Path = AGG) -> dict:
         if r.level == "player":
             if r.goal == "regain_5s":
                 players[int(r.player_id)] = [r.effect, r.lo, r.hi, r.n_pressed, r.n_held]
-        elif r.goal in GOAL_TEXT:
-            effects.setdefault(r.cell, {})[r.goal] = [r.effect, r.lo, r.hi, r.sign]
+        elif r.goal in GOAL_TEXT or (r.cell == "overall" and r.goal in ("regain_2s", "regain_10s")):  # banner
+            effects.setdefault(r.cell, {})[r.goal] = [r.effect, r.lo, r.hi, r.sign, r.sd]
     for m in data.matches.sort_values("date").itertuples():
         for team, other in [(m.home_id, m.away_id), (m.away_id, m.home_id)]:
             games.append([int(m.match_id), int(team), data.team(team), data.team(other), m.date])
@@ -56,13 +65,14 @@ def payload(data: AppData, folder: Path = AGG) -> dict:
     decisions = {p: {} for p in profiles}
     for r in data.decisions.itertuples():
         decisions[r.preset][r.cell] = [r.label, r.score, r.lo, r.hi, r.n_pressed, r.n_held]
-    result = dict(sample=data.is_sample, games=games, events=_moments(data), players=data.player_names,
+    balance, missing = ({}, []) if data.is_sample else _balance(folder)
+    result = dict(sample=data.is_sample, balance=balance, games=games, events=_moments(data), players=data.player_names,
                   playerRanges=players, decisions=decisions, effects=effects, rules=data.settings["calls"],
                   weights={p: effective(data, profile) for p, profile in profiles.items()},
                   triggers=list(TRIGGER_TEXT), thirds=list(THIRD_TEXT), goals=GOAL_TEXT,
                   fps=data.settings["frames_per_second"], bands=data.settings["effects"]["line_bands"],
                   window=data.settings["treatment"]["definitions"]["main"]["window_seconds"],
-                  notes=data.notes if data.is_sample else [], checks={} if data.is_sample else _checks(folder))
+                  notes=data.notes if data.is_sample else missing, checks={} if data.is_sample else _checks(folder))
     # Browser JSON has no NaN. Missing values must never become zero.
     return json.loads(pd.Series(result, dtype=object).to_json(force_ascii=False, double_precision=12))
 

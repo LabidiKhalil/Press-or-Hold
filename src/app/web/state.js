@@ -15,7 +15,8 @@ const priorities={
  'Compact':'The priority is limiting shots, dangerous passes and advances.',
  'Stop-the-build-up':'Backward or long passes carry the most weight.'
 }
-const calls=['Press','Hold','No clear edge','Not enough evidence'], tones=['Press','Hold','Even','Thin']
+// UI names only; the saved labels stay PRESS / HOLD / NO CLEAR EDGE / NOT ENOUGH EVIDENCE.
+const calls=['Press','Hold','Too close to call','Not enough cases','Discussion only'], tones=['Press','Hold','Even','Thin','Thin']
 const warning='failed a check, discussion only'
 const disclaimer='The call describes similar situations across matches, never one press.'
 const timing='A press starts during the pass or up to 1 second after the ball arrives.'
