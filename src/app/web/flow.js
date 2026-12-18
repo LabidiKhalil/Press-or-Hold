@@ -10,28 +10,18 @@ function navHtml(){
 }
 const reviewTabs=()=>`<div class="subtabs row" role="group" aria-label="Review views">${[[1,'Team meeting'],[2,'Player review']]
  .map(([id,t])=>btn('tab',t,'',`data-id="${id}" aria-pressed="${page===id}"`)).join('')}</div>`
-const findingRows=[['ladder_advanced','Attacks moving 10 m forward or shooting'],['regain_10s','Ball won back within 10 s'],['regain_2s','Ball won back within 2 s']]
-const finding='Closing down stops attacks. It rarely wins the ball straight away.'
-function findingCard(){
- const o=study.effects.overall||{},vals=findingRows.map(([k])=>o[k]||[])
- const scale=1.15*Math.max(.05,...vals.flatMap(r=>r.slice(0,3).filter(Number.isFinite).map(Math.abs)))
- const at=n=>(50+50*n/scale).toFixed(1)+'%'
- const bar=([v,lo,hi])=>[v,lo,hi].every(Number.isFinite)?`<div class="range ${clear(lo,hi)?'isClear':''}" aria-hidden="true">
-  <span class="span" style="left:${at(lo)};right:calc(100% - ${at(hi)})"></span><span class="dot" style="left:${at(v)}"></span></div>`:''
- return `<section class="panel finding flow" aria-labelledby="findingTitle"><span class="eyebrow">Main finding · all receptions · pressing compared with holding</span>
- <h2 id="findingTitle" class="heading-5">${finding}</h2>
- <div class="findingRows">${findingRows.map(([k,t],i)=>`<div class="findingRow"><span>${t}</span><b>${per100(...vals[i].slice(0,3))}</b>${bar(vals[i])}</div>`).join('')}</div>
- <div class="findingRow" aria-hidden="true"><span></span><span></span><div class="rangeKey"><span>Fewer</span><span>0</span><span>More</span></div></div>
- <p class="note">${callsLine()}</p>${study.notes.map(n=>`<p class="warn">${escapeText(n)}</p>`).join('')}</section>`
-}
+// Home: what pressing and holding are, what xPress does, one finding in words. Numbers come from the saved study.
 function home(){
- main.innerHTML=`<div class="home stack"><div class="hero flow">${heroBg()}<span class="eyebrow">Press or hold · A-League 2024/25</span>
- <h1 class="heading-3">The pass is on its way.<br>Close down the receiver, or hold shape?</h1>
- <p class="lead body-2">Every time an opponent receives the ball, a defender has a second to decide: step out and press, or stay in position and protect the space behind.</p>
- <div class="row actions">${btn('tab','Plan a match '+icon('right'),'primary','data-id="5"')}${btn('tab','See the evidence','link','data-id="3"')}</div></div>
- ${explainer()}${compareSteps()}
- ${study.sample?'<section class="panel"><p class="warn">Sample data: fictional practice examples, no findings.</p></section>':findingCard()}
- <p class="note rule">Only completed receptions are counted. Coach instructions and fatigue are not in the data. Source: SkillCorner open data.</p></div>`
+ const [v,,hi]=study.effects.overall?.ladder_advanced||[]
+ const one=!study.sample&&hi<0?` About ${Math.round(-v*100)} fewer in 100 attacks get through.`:''
+ main.innerHTML=`<div class="home"><div class="hero flow">
+ <h1>The pass is on its way.<br>Step out, or hold your shape?</h1>
+ <p class="lead">Pressing means a defender closes down the player receiving the ball, to take away time and space. Holding shape means staying in position to protect the space behind.</p>
+ <p class="lead">xPress compares thousands of real moments from A-League tracking data and shows what tended to happen next, adjusted for the situation.</p>
+ ${study.sample?'<p class="warn">Sample data: fictional practice examples, no findings.</p>':`<p class="finding">Closing down tends to stop attacks moving forward. It rarely wins the ball straight away.${one}</p>`}
+ <div class="row actions">${btn('tab','Plan a match','primary','data-id="5"')}${btn('tab','How it works','link','data-id="3"')}</div>
+ <p class="note">Built on ${games.length/2} matches of SkillCorner open data. An adjusted estimate, not proof.</p></div>
+ ${explainer()}</div>`
 }
 function strip(){
  if(study.sample)return ''
