@@ -1,4 +1,6 @@
 // Display only the saved call and its exact group. No fallback to a stronger result.
+// Show balance checks and ranges alongside the comparison.
+// Both the plan and the replay drawer use this rendering.
 const names=['PRESS','HOLD','NO CLEAR EDGE','NOT ENOUGH EVIDENCE']
 const mark=(kind,size=16)=>`<span class="shape">${icon(tones[kind],size)}</span><span class="callName">${kind===4?'<span class="long">'+calls[4]+'</span><span class="short">Discuss</span>':calls[kind]}</span>`
 const turnover=id=>id.split('|').includes('after_turnover')&&!study.sample&&study.checks.turnover==='DROP'
@@ -84,7 +86,7 @@ function card(id,old=null,hero=false,band=null){
  <div class="scale"><span>Hold</span><span>Even</span><span>Press</span></div></div>`
  const gains=tradeoffs(g)
  const html=hero?`<div class="decision">
- <h1 class="situation">${context(id)}</h1>
+ <h2 class="situation">${context(id)}</h2>
  <div class="verdict" aria-live="polite"><span class="badge">${mark(g.kind,g.kind===3?24:32)}</span></div>
  <p class="explain ${discussion(id)?'warn':''}"><strong>${presets[f.preset]}.</strong> ${turnover(id)?warning:!balanced(id)?unfair(id):priorities[presets[f.preset]]}</p>${why(g)}${fair(id)}</div>
  <div class="support"><div class="between"><h3>95% range</h3>${sure}</div>${range}

@@ -1,12 +1,20 @@
-.zone{position:absolute;transform:translate(-50%,-50%);border:0;border-radius:50%;width:32px;height:32px;padding:4px;background:conic-gradient(var(--press) var(--share),var(--hold) 0)}
-.zone b{display:grid;place-items:center;width:100%;height:100%;color:#fff;background:#111827;font-size:12px;border-radius:50%}
-.zone:hover,.zone.current,.zone.linked{outline:2px solid white;outline-offset:1px}
-.map:has(.linked) .zone:not(.linked){opacity:.55}
-.map .zone:active{transform:translate(-50%,-50%)}
-.trigger .warn{text-wrap:balance}
-.A .grid .cell.Thin .row{font-size:12px}
-.A .grid .cell.Thin .shape{display:none}
-.A .grid .cell.Thin .callName:before{content:'… '}
-.grid .cell.Thin[data-active=true]{outline:1px dashed white}
-.A .grid .cell{padding:8px}
-@media(max-width:620px){.A .grid .cell.Thin .callName:before{content:'… '}.log td{overflow-wrap:anywhere}}
+/* The map and replay share the same pitch orientation and scale.
+   JS positions each zone and supplies its pressed share.
+   Size is capped to avoid neighbouring zones overlapping. */
+.map{position:relative;isolation:isolate;container-type:inline-size;width:100%;margin:auto}
+.field{display:block;width:100%;height:auto;background:var(--charcoal);border-radius:var(--radius-panel)}
+.zone{
+  position:absolute;transform:translate(-50%,-50%);border:0;border-radius:50%;
+  width:clamp(24px,9cqw,42px);aspect-ratio:1;min-height:0;padding:clamp(3px,.9cqw,5px);
+  background:conic-gradient(var(--green) var(--share),var(--hold) 0)
+}
+.zone b{display:grid;place-items:center;width:100%;height:100%;color:var(--surface);background:var(--black);font-size:clamp(.75rem,3.8cqw,1rem);border-radius:50%}
+.zone:hover,.zone.current,.zone.linked{outline:2px solid var(--surface);outline-offset:1px;z-index:2}
+.map:has(.linked) .zone:not(.linked){opacity:.6}
+.key{display:inline-block;width:11px;height:11px;background:var(--tone);flex:none}
+.key.Press{clip-path:polygon(0 0,100% 50%,0 100%);height:14px;width:14px}
+.legend{gap:var(--s4)}
+.pitchHeading button{padding:var(--s2) var(--s3)}
+.pitchHeading h2{line-height:1.1}
+.pitchBox>.between:last-child{gap:var(--s1)}
+.pitchBox .legend .row{gap:var(--s1)}

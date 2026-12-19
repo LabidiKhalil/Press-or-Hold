@@ -1,11 +1,21 @@
+<!-- This is the shared shell for the live app and offline export.
+     The Python renderer inserts the styles, scripts and study packets.
+     Navigation replaces the main region while retaining the sample warning. -->
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>xPress · Press or Hold</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 28'%3E%3Cpath fill='%233CFE6C' d='M2 4h8l6 8-4 5zM21 15l8 10h-8l-4-5zM33 3H23L3 25h10z'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23262826'/%3E%3Cpath fill='%232FD15F' d='M1 4h9l5 5 3-3v11H7l3-3zM39 36h-9l-5-5-3 3V23h11l-3 3zM39 4h-9l-9 10 5 4zM1 36h9l9-10-5-4z'/%3E%3Ccircle cx='20' cy='20' r='3' fill='white'/%3E%3C/svg%3E">
 <style>/*STYLE*/</style></head>
 <body class="A">
 <a href="#main" class="skip">Skip to content</a>
-<header class="wrap glass"><div class="between"><div class="brand" aria-label="xPress"><svg viewBox="0 0 34 28" width="32" height="28" aria-hidden="true"><path fill="currentColor" d="M2 4h8l6 8-4 5zM21 15l8 10h-8l-4-5zM33 3H23L3 25h10z"/></svg>Press</div><nav aria-label="Workspace"></nav><span class="chip">Loading saved comparisons…</span></div></header>
+<header class="wrap glass"><div class="between">
+    <button class="brand" data-act="tab" data-id="4" aria-label="xPress home">
+      <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true">
+        <path fill="currentColor" d="M1 4h9l5 5 3-3v11H7l3-3zM39 36h-9l-5-5-3 3V23h11l-3 3zM39 4h-9l-9 10 5 4zM1 36h9l9-10-5-4z"/>
+        <circle cx="20" cy="20" r="3" fill="white"/>
+      </svg>Press
+    </button>
+    <nav aria-label="Workspace"></nav><span class="chip">Loading saved comparisons…</span></div></header>
 <main class="wrap" id="main" tabindex="-1"><h1 class="title">Loading match review…</h1></main><dialog class="glass" aria-labelledby="dialogTitle"></dialog>
 <script>
 'use strict'

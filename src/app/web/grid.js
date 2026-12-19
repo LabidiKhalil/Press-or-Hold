@@ -1,3 +1,6 @@
+// Match plan reads the selected group from the study.
+// The grid links filter controls to matching zones and log entries.
+// Displayed counts and uncertainty come from the saved comparisons.
 function filters(){
  return `<section class="glass filters" aria-label="Match and situation">
  <div class="pair">${select('match','Match',matches,f.match)}${select('preset','Coach profile',presets,f.preset)}</div>
@@ -42,7 +45,7 @@ function updateGrid(){
 function pitch(extra='',zones=false){
  return `<svg class="field" role="img" aria-label="Our goal is on the left. Opponents attack to the left." viewBox="-4 -3 113 74">
  ${Array.from({length:6},(_,i)=>`<rect x="${17.5*i}" width="8.75" height="68" fill="#ffffff07"/>`).join('')}
- <g stroke="#d4e5db99" stroke-width=".34" fill="none">
+ <g stroke="var(--green)" stroke-opacity=".62" stroke-width=".34" fill="none">
  <path d="M0 0h105v68H0zM52.5 0v68"/><circle cx="52.5" cy="34" r="9.15"/><circle cx="52.5" cy="34" r=".45" fill="#eee"/>
  ${['','translate(105) scale(-1 1)'].map(t=>`<g transform="${t}"><path d="M0 13.84h16.5v40.32H0M0 24.84h5.5v18.32H0M0 30.34h-1.6v7.32H0M16.5 26.69a9.15 9.15 0 0 1 0 14.62M1 0q0 1-1 1M1 68q0-1-1-1"/><circle cx="11" cy="34" r=".35" fill="white"/></g>`).join('')}
  ${zones?'<path stroke-dasharray="1 1" stroke="#fff9" d="M35 0v68M70 0v68"/>':''}</g>${extra}</svg>`

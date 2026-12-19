@@ -1,12 +1,10 @@
 // Guided flow: Home -> Setup -> Match plan (find) -> Review (meeting, player), plus Evidence.
 // page numbers: 0 Match plan, 1 Team meeting, 2 Player review, 3 Evidence, 4 Home, 5 Setup.
 // Every number comes from the saved study packet; nothing here is typed in by hand.
-const steps=[[4,'Home'],[5,'Setup'],[0,'Match plan'],[1,'Review']]
+const steps=[[4,'Home'],[5,'Setup'],[0,'Match plan'],[1,'Review'],[3,'Evidence']]
 function navHtml(){
  const on=id=>page===id||(id===1&&page===2)
- return `<ol class="steps">${steps.map(([id,t],n)=>`<li>${btn('tab',`<span class="step" aria-hidden="true">${n+1}</span>${t}`,'',
-  `data-id="${id===1&&page===2?2:id}" ${on(id)?'aria-current="step"':''}`)}</li>`).join('')}</ol>
- ${btn('tab',icon('evidence',17)+'Evidence','evidenceTab',`data-id="3" ${page===3?'aria-current="page"':''}`)}`
+ return steps.map(([id,t])=>btn('tab',t,'',`data-id="${id===1&&page===2?2:id}" ${on(id)?'aria-current="page"':''}`)).join('')
 }
 const reviewTabs=()=>`<div class="subtabs row" role="group" aria-label="Review views">${[[1,'Team meeting'],[2,'Player review']]
  .map(([id,t])=>btn('tab',t,'',`data-id="${id}" aria-pressed="${page===id}"`)).join('')}</div>`
@@ -14,14 +12,22 @@ const reviewTabs=()=>`<div class="subtabs row" role="group" aria-label="Review v
 function home(){
  const [v,,hi]=study.effects.overall?.ladder_advanced||[]
  const one=!study.sample&&hi<0?` About ${Math.round(-v*100)} fewer in 100 attacks get through.`:''
- main.innerHTML=`<div class="home"><div class="hero flow">
- <h1>The pass is on its way.<br>Step out, or hold your shape?</h1>
- <p class="lead">Pressing means a defender closes down the player receiving the ball, to take away time and space. Holding shape means staying in position to protect the space behind.</p>
- <p class="lead">xPress compares thousands of real moments from A-League tracking data and shows what tended to happen next, adjusted for the situation.</p>
- ${study.sample?'<p class="warn">Sample data: fictional practice examples, no findings.</p>':`<p class="finding">Closing down tends to stop attacks moving forward. It rarely wins the ball straight away.${one}</p>`}
- <div class="row actions">${btn('tab','Plan a match','primary','data-id="5"')}${btn('tab','How it works','link','data-id="3"')}</div>
- <p class="note">Built on ${games.length/2} matches of SkillCorner open data. An adjusted estimate, not proof.</p></div>
- ${explainer()}</div>`
+ main.innerHTML=`<div class="home">
+ <div class="hero">
+   <div><h1>Press or hold?</h1>
+   <p>The pass is on its way. Should the nearest defender close down the receiver or stay in line to protect the space behind?</p></div>
+   <div class="row">${btn('tab','Plan a match'+icon('right',22),'primary','data-id="5"')}
+   ${btn('tab','How it works'+icon('right',18),'link','data-id="3"')}</div>
+ </div>
+ ${explainer()}
+ <section class="studyIntro" aria-labelledby="studyTitle">
+   <div><h2 id="studyTitle">What happens next?</h2>
+   ${study.sample?'<p class="warn">Sample data: fictional practice examples, no findings.</p>':`<p class="finding">Closing down tends to stop attacks moving forward. It rarely wins the ball straight away.${one}</p>`}</div>
+   <div><p>xPress compares similar receptions across the A-League to see what happened when teams pressed or held their shape.</p>
+   <p class="note">${timing} We count the defender closing down the receiver, even if the rest of the team holds its shape.</p>
+   ${study.sample?'':`<p class="note">Adjusted estimates from ${games.length/2} matches of SkillCorner open data. Cover and instructions can still affect the results.</p>`}
+   </div>
+ </section></div>`
 }
 // Setup writes straight into f.match (a games row: our team defending vs that opponent) and f.preset.
 const styles={'Gegenpress':'Win it back fast, high up the pitch.','Balanced':'Every outcome counts the same.',
@@ -39,14 +45,14 @@ function setup(){
  const count=o=>games.filter(g=>g[2]===team&&g[3]===o).length
  const fixtures=games.map((g,i)=>[g,i]).filter(([g])=>g[2]===team&&g[3]===opp)
  const own=teams.map(t=>[gameOf(t,rivals(t)[0]),escapeText(t)]),them=rivals(team).map(o=>[gameOf(team,o),escapeText(o)+', '+count(o)+(count(o)>1?' matches':' match')])
- const style=presets.map((p,i)=>btn('style',`<b>${p}</b><span>${styles[p]||''}</span><small>Weighs most: ${weighsMost(p)}</small>`,'styleCard',`data-id="${i}" aria-pressed="${f.preset===i}"`)).join('')
+ const style=presets.map((p,i)=>btn('style',`<b>${escapeText(p)}</b><span>${styles[p]||''}</span><small>Weighs most: ${weighsMost(p)}</small>`,'styleCard',`data-id="${i}" aria-pressed="${f.preset===i}"`)).join('')
  main.innerHTML=`<div class="setup stack"><h1>Set up your match</h1>
- <section class="panel flow"><h2>Who are you playing?</h2><div class="pairs">${pick('team','Your team',own,gameOf(team,rivals(team)[0]))}
+ <section class="flow"><h2>Who are you playing?</h2><div class="pairs">${pick('team','Your team',own,gameOf(team,rivals(team)[0]))}
  ${pick('opp','Opponent',them,gameOf(team,opp))}${fixtures.length>1?pick('fixture','Fixture',fixtures.map(([g,i])=>[i,g[4]]),f.match):''}</div>
  <p class="note">Clips come from your matches against this opponent. Calls come from the whole league: no team has enough matches for its own estimate.</p></section>
- <section class="panel flow"><h2>How do you want to defend?</h2><div class="styles" role="group" aria-label="Coaching style">${style}</div>
+ <section class="flow"><h2>How do you want to defend?</h2><div class="styles" role="group" aria-label="Coaching style">${style}</div>
  <p class="note">The style changes how outcomes are weighed. It never changes the data.</p></section>
- <div class="row">${btn('tab','Build match plan','primary','data-id="0"')}</div></div>`
+ <div class="row">${btn('tab','Build match plan'+icon('right',22),'primary','data-id="0"')}</div></div>`
 }
 const planTitle=()=>{const [,,team,opp]=games[f.match];return team+' vs '+opp+', '+presets[f.preset]}
 function planHead(){

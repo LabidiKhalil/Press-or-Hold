@@ -1,24 +1,80 @@
-/* Guided flow: nav steps, Home, Setup, Match plan strip. Flat: no gradients, blur or glow. */
-nav{flex:1;justify-content:space-between;gap:8px}
-.steps{display:flex;gap:4px;margin:0;padding:0;list-style:none;flex-wrap:wrap}
-.step{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1px solid currentColor;font-size:12px}
-nav button[aria-current]{background:#1e3a8a4d;color:#60a5fa;border-color:transparent}
-nav button[aria-current]:hover{background:#1e3a8a80}
-.subtabs{gap:8px;padding-top:24px}
-button.link{background:none;border-color:transparent;color:var(--text);text-decoration:underline;text-underline-offset:4px;padding:8px 4px}
-button.link{color:#60a5fa}button.link:hover{color:#93c5fd;background:none}
-.strip{font-size:14px;padding:8px 16px;border:1px solid var(--line);border-radius:12px;background:var(--solid);display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
-.strip .link{padding:0 4px;min-height:24px}
-.setup{padding:32px 0 48px;max-width:960px;margin:auto}
-.pairs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
-.styles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-button.styleCard{display:grid;justify-items:start;align-content:start;gap:4px;text-align:left;padding:16px;border-radius:12px;background:var(--solid);font-weight:500}
-button.styleCard b{font-size:16px}
-button.styleCard small{color:var(--sub)}
-button.styleCard[aria-pressed=true]{background:var(--solid);color:var(--text);border-color:var(--press);box-shadow:inset 0 0 0 1px var(--press)}
-button.styleCard[aria-pressed=true] b{color:var(--press)}
-.planHead{padding-top:24px;gap:4px}.planHead .row{gap:8px}
-.coach{grid-column:1/-1;padding:12px 16px;border:1px dashed var(--sub);border-radius:12px;background:var(--mat);gap:8px}
-.coach .caption-5{color:var(--hold)}
-.coach .caption-3{color:var(--sub)}
-@media(max-width:760px){header nav{flex-basis:100%;order:2}}
+/* Workspace navigation and match setup share the handoff type and spacing.
+   The selected page has an underline. The selected style has a check.
+   Only the layout changes on small screens. All options stay available. */
+header.wrap .between { gap: 0 var(--s4); justify-content: flex-start }
+header.wrap .brand {
+  color: var(--surface); background: transparent; padding: 0; gap: 0; border: 0;
+  min-height: 3.25rem; letter-spacing: -.055em; font-weight: 700; font-size: 2rem;
+}
+header .brand svg { color: var(--green) }
+header.wrap nav {
+  display: flex; align-items: center; flex-wrap: wrap;
+  gap: clamp(.875rem, 2.5vw, 2.5rem); margin-left: clamp(2rem, 6vw, 5rem);
+}
+header.wrap nav button {
+  min-height: 4.25rem; padding: 0 var(--s1); font-size: var(--button); font-weight: 700;
+  background: transparent; color: var(--light); border: 0; border-radius: 0;
+}
+header.wrap nav button:is([aria-current], :hover) {
+  color: var(--green); box-shadow: inset 0 -3px currentColor; background: transparent;
+}
+header.wrap button:focus-visible { outline: 3px solid var(--surface); outline-offset: -3px }
+header.wrap .chip { font-size: var(--caption); margin-left: auto; color: var(--light) }
+
+.setup.stack { gap: var(--s6); padding: var(--s6) 0 }
+.setup h1 { font-size: var(--page-title); letter-spacing: -.035em; line-height: 1.05 }
+.setup h2 { font-size: var(--section); letter-spacing: -.025em }
+.setup section { padding-top: var(--s5); border-top: 1px solid var(--border); gap: var(--s4) }
+.setup .pairs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); gap: var(--s4) }
+.setup label { font-size: var(--label); font-weight: 700; color: var(--text); min-width: 0 }
+.setup select { font-size: var(--body); font-weight: 400; min-height: 3rem; max-width: 100% }
+.setup .styles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; border: 1px solid var(--border); background: var(--border) }
+.setup .styleCard {
+  display: grid; align-content: start; justify-content: stretch; justify-items: start;
+  border: none; border-radius: 0; text-align: left; gap: var(--s2); background: var(--surface);
+  color: var(--text); font-weight: 400; font-size: var(--body); padding: var(--s5); overflow-wrap: anywhere;
+}
+.setup .styleCard b {
+  display: flex; justify-content: space-between; align-items: center; width: 100%; gap: var(--s2);
+  font-size: 1.25rem; letter-spacing: -.015em;
+}
+.setup .styleCard small { color: var(--secondary); font-size: var(--caption) }
+.setup .styleCard:hover { background: var(--raised) }
+.setup .styleCard[aria-pressed=true] {
+  background: var(--charcoal); color: var(--surface); box-shadow: inset 0 4px var(--green);
+}
+.setup .styleCard[aria-pressed=true] b::after {
+  content: ""; flex: none; width: .5rem; height: .9rem; margin-right: var(--s1);
+  border: solid var(--green); border-width: 0 3px 3px 0; transform: rotate(45deg);
+}
+.setup .styleCard[aria-pressed=true] small { color: var(--light) }
+.setup .styleCard:focus-visible { z-index: 1; outline: 3px solid var(--press-text); outline-offset: 3px }
+.setup .note { font-size: var(--caption) }
+
+/* Keep the action after the choices in keyboard order and on phones. */
+@media (width > 38rem) {
+  .setup.stack { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding-bottom: 0 }
+  .setup > .row { grid-column: 2; grid-row: 1 }
+  .setup section { grid-column: 1 / -1 }
+}
+@media (width > 38rem) and (max-height: 51rem) {
+  main:has(.setup) { padding-bottom: var(--s4) }
+  .setup.stack { padding-top: var(--s4); row-gap: var(--s4) }
+  .setup section { padding-top: var(--s4); gap: var(--s2) }
+  .setup .styleCard { padding: var(--s4) }
+}
+@media (max-width: 66rem) {
+  .setup .styles { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  header.wrap nav { gap: var(--s4); margin-left: var(--s4) }
+}
+@media (max-width: 54rem) {
+  header.wrap nav { width: 100%; order: 2; justify-content: space-between; gap: var(--s1); margin: 0 }
+  header.wrap nav button { min-height: 3rem; padding-inline: 0 }
+  header.wrap .chip { max-width: 50%; text-align: right }
+}
+@media (max-width: 38rem) {
+  .setup.stack { gap: var(--s5); padding: var(--s5) 0 }
+  .setup .styles { grid-template-columns: minmax(0, 1fr) }
+  .setup .styleCard { padding: var(--s4); gap: var(--s1) }
+  header.wrap nav button { font-size: .9375rem }
+}
