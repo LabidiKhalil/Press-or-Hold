@@ -1,23 +1,65 @@
 // Home explainer: a drawn pitch that plays "Close down" or "Hold shape" once per toggle.
 // Pure illustration: positions are drawn by hand, not taken from the data.
 // Motion is CSS only (transform, opacity); 09-home.css shows the final frame under reduced motion.
-const dot=(x,y,c='')=>`<circle class="${c}" cx="${x}" cy="${y}" r="8"/>`
-const exResult={close:'Receiver forced back or long',hold:'Receiver turns and plays forward'}
+const exResult={
+ close:'The defender closes down the receiver, who plays back in this example.',
+ hold:'The defender protects the space behind. Here the receiver turns and plays forward.'
+}
 function explainer(){
- return `<section class="panel exPanel flow" aria-labelledby="exTitle"><div class="between"><h2 id="exTitle">Press or hold, in 10 seconds</h2>
- <div class="row" role="group" aria-label="Defending option">${btn('exMode','Close down','','data-mode="close" aria-pressed="true"')}${btn('exMode','Hold shape','','data-mode="hold" aria-pressed="false"')}
- ${btn('exReplay',icon('reset')+'Replay','bare')}</div></div>
- <svg class="ex run" data-mode="close" viewBox="0 0 640 360" role="img" aria-labelledby="exDesc"><desc id="exDesc">Drawn example. A pass goes to a receiver. Close down: the nearest defender steps out to the receiver. Hold shape: the defenders slide together and keep their line.</desc>
- <g class="lines"><rect x="1" y="1" width="638" height="358"/><path d="M110 1v358M540 70h99v220h-99M605 130h34v100h-34M540 140a40 40 0 0 0 0 80"/><circle cx="110" cy="180" r="60"/></g>
- <path class="arrow close-only" d="M310 184 205 102"/><path class="arrow hold-only" d="M330 196l88 80"/>
- <g class="att">${dot(130,250)}${dot(190,90)}${dot(320,190)}${dot(430,290)}</g>
- <g class="line">${[80,150,220,290].map(y=>dot(500,y,'def')).join('')}</g><g class="near">${dot(400,150,'def')}</g>
- <circle class="window close-only" cx="320" cy="190" r="22"/>
- <g class="b1"><circle class="ball" cx="130" cy="250" r="5"/></g>
- <text class="lab l1" x="130" y="282" text-anchor="middle">Pass leaves the passer</text>
- <text class="lab l2 close-only" x="320" y="232" text-anchor="middle">Within 1 s of the reception</text></svg>
- <p class="exResult" aria-live="polite">${exResult.close}</p>
- <p class="note">Pressed = a defender engages the receiver within 1 s of the ball arriving. It measures one player closing down, not a whole-team press.</p></section>`
+ return `<figure class="exPanel" aria-labelledby="exTitle">
+   <div class="between"><h2 id="exTitle">On the pitch</h2>
+   <div class="row" role="group" aria-label="Defending option">
+     ${btn('exMode','Close down','','data-mode="close" aria-pressed="true"')}
+     ${btn('exMode','Hold shape','','data-mode="hold" aria-pressed="false"')}
+     ${btn('exReplay',icon('reset',18)+'Replay','bare')}
+   </div></div>
+   <div class="frame">
+      <svg class="ex run" data-mode="close" viewBox="0 -228 1200 792" role="img" aria-labelledby="diagram">
+        <title id="diagram">Illustration. The opponent passes left towards the receiver. The green defender can step out or stay in line with teammates.</title>
+        <defs>
+          <pattern id="grass" x="44" width="185.33" height="720" patternUnits="userSpaceOnUse"><rect width="92.67" height="720" opacity=".035" fill="white"/></pattern>
+          <g id="end">
+            <path d="M44 -46h175v428H44M44 71h58v194H44M44 129H24v78h20M219 91a97 97 0 0 1 0 154"/>
+            <path d="M44 -181a11 11 0 0 0 11 -11M44 517a11 11 0 0 1 11 11"/>
+            <circle cx="161" cy="168" r="3" fill="var(--green)"/>
+          </g>
+          <marker id="tip" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path fill="var(--green)" d="M0 0 5 2.5 0 5Z"/></marker>
+          <circle id="rival" r="16" fill="var(--black)" stroke="white" stroke-width="4"/>
+          <circle id="exTeam" r="18" fill="var(--green)" stroke="var(--black)" stroke-width="3"/>
+        </defs>
+        <rect x="44" y="-192" width="1112" height="720" fill="url(#grass)"/>
+        <g fill="none" stroke="var(--green)" stroke-width="2.5" opacity=".52">
+          <path d="M44 -192h1112v720H44ZM600 -192v720"/>
+          <use href="#end"/><use href="#end" transform="translate(1200 0) scale(-1 1)"/>
+          <circle cx="600" cy="168" r="97"/>
+        </g>
+        <path class="line" d="M435 -64V402" stroke="var(--green)" stroke-width="3" stroke-dasharray="5 6" opacity=".6"/>
+        <use href="#exTeam" x="260" y="44"/><use href="#exTeam" x="270" y="335"/>
+        <g class="backLine"><use href="#exTeam" x="435" y="-64"/><use href="#exTeam" x="435" y="402"/></g>
+        <use href="#rival" x="336" y="205"/><use href="#rival" x="795" y="-42"/>
+        <use href="#rival" x="641" y="148"/><use href="#rival" x="848" y="266"/>
+        <path d="M825 255 662 160" fill="none" stroke="white" stroke-width="3" stroke-dasharray="8 7"/>
+        <g class="close-only">
+          <circle cx="435" cy="192" r="18" fill="var(--charcoal)" stroke="var(--green)" stroke-dasharray="4 3" stroke-width="3"/>
+          <path d="M460 190Q510 184 564 160" fill="none" stroke="var(--green)" marker-end="url(#tip)" stroke-width="5"/>
+          <circle cx="641" cy="148" r="54" fill="var(--green)" fill-opacity=".09" stroke="var(--green)" stroke-width="3" stroke-dasharray="6 6"/>
+        </g>
+        <g class="defender">
+          <circle cx="435" cy="192" r="30" fill="var(--green)" opacity=".2"/>
+          <use href="#exTeam" x="435" y="192"/>
+        </g>
+        <circle class="ball" cx="669" cy="164" r="10" fill="white" stroke="var(--black)" stroke-width="2"/>
+        <path class="arrow close-only" d="M667 117 778 -21"/>
+        <path class="arrow hold-only" d="M618 148Q471 121 353 196"/>
+        <text x="615" y="60">Receiver</text>
+        <text x="470" y="275">Nearest defender</text>
+      </svg>
+    </div>
+   <figcaption class="between">
+     <p class="exResult" aria-live="polite">${exResult.close}</p>
+     <div class="exKey row"><span>Defence</span><span>Opposition</span><span>Pass</span></div>
+   </figcaption>
+ </figure>`
 }
 function exPlay(mode){
  const svg=$('.ex')

@@ -1,0 +1,20 @@
+/* Shared tokens for the xPress workspace.
+   Text tones are for light surfaces, fills are for diagrams and active controls.
+   The same definitions ship inside the standalone and Streamlit documents. */
+:root {
+  color-scheme:light;
+  --page:#F4F5F3; --surface:#FFFFFF; --raised:#EEF0EC; --border:#DADDD8;
+  --text:#1C1F1D; --secondary:#5C625E; --charcoal:#262826; --black:#1A1B1A; --light:#C9CEC9;
+  --green:#2FD15F; --on-green:#0F2A17; --press-text:#0E7A33;
+  --hold:#E8742A; --hold-text:#A84A12; --discuss:#8A908C; --discuss-text:#5C625E;
+  --s1:.25rem; --s2:.5rem; --s3:.75rem; --s4:1rem; --s5:1.5rem; --s6:2rem; --s7:3rem;
+  --radius-control:4px; --radius-panel:6px;
+  --hero:clamp(2.875rem,7.5vw,6rem); --page-title:clamp(2rem,4vw,3rem);
+  --section:1.5rem; --call:clamp(2.75rem,5vw,4rem); --big-number:1.75rem;
+  --label:1rem; --body:1.125rem; --caption:.9375rem; --button:1.0625rem;
+  --inset:clamp(1rem,2.5vw,2rem); --rule:1px solid var(--border);
+  --ease:150ms ease-out; --width:min(80rem,100% - 2 * var(--inset));
+}
+.Press{--tone:var(--green);--tone-text:var(--press-text)}
+.Hold{--tone:var(--hold);--tone-text:var(--hold-text)}
+.Even,.Thin{--tone:var(--discuss);--tone-text:var(--discuss-text)}

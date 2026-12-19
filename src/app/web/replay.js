@@ -1,8 +1,9 @@
 // The camera is rotated to put the selected team's goal on the left.
 // Frames are sampled from tracking. No positions are invented when a frame is missing.
+// A clip is frozen before the vote and playable after reveal or in the drawer.
 let clock=0,frame=0,playing=false,clip,drawerType,lastFocus,closing,sequence=[],request=0,loaded
 function movie(m,locked=false){
- return `<div class="flow"><div class="between small"><span>${games[f.match].slice(2,4).map(escapeText).join(', white / ')}, blue</span><span>← Opponent attacks</span></div>
+ return `<div class="film flow"><div class="between small"><span>${games[f.match].slice(2,4).map(escapeText).join(', green / ')}, white</span><span>← Opponent attacks</span></div>
  <div id="film">${pitch('<g id="actors"></g>')}</div>
  <div class="small" id="phase" role="status">Loading tracking…</div>
  ${locked?'':`<div class="row control" hidden>${btn('play',icon('play')+'Play')}<input type="range" min="0" step=".01" value="0" aria-label="Seconds since decision"><output>0.0 s</output>${btn('release',m.fallback?'Start':'Release')}${btn('arrival','Arrival')}${btn('limit','+1 sec')}</div>`}
@@ -41,7 +42,7 @@ async function setupClip(m){
   paint(0)
  }catch{
   if(request!==token)return
-  stage.innerHTML=`<circle cx="${m.x}" cy="${m.y}" r="2" fill="#79c1fe" stroke="white" stroke-width=".4"/>`
+  stage.innerHTML=`<circle cx="${m.x}" cy="${m.y}" r="2" fill="white" stroke="var(--black)" stroke-width=".4"/>`
   phase.textContent='Receiver location only, no tracking clip available.'
  }
 }
@@ -55,11 +56,11 @@ function paint(t){
  for(const [code,[x0,y0]] of p.points){
   const [x1,y1]=q.points.get(code)||[x0,y0]
   const x=x0+(x1-x0)*k,y=y0+(y1-y0)*k
-  if(code===255){html+=`<circle cx="${x}" cy="${y}" r="1.1" fill="#ffe17f" stroke="#181818" stroke-width=".4"/>`;continue}
+  if(code===255){html+=`<circle cx="${x}" cy="${y}" r="1.1" fill="var(--black)" stroke="white" stroke-width=".4"/>`;continue}
   const us=(code<128)===(clip.team===home)
   if(code===roster[clip.receiver]||code===roster[clip.who])
    html+=`<circle cx="${x}" cy="${y}" r="3.1" fill="none" stroke="white" stroke-width=".36" stroke-dasharray="${us?'1 1':'0'}"/>`
-  html+=`<circle class="p" cx="${x}" cy="${y}" r="2" stroke="#15231b" stroke-width=".3" fill="${us?'white':'#79c1fe'}"/><text x="${x}" y="${y+.8}" text-anchor="middle" fill="#14231d" font-size="2.25" font-weight="700">${code%128}</text>`
+  html+=`<circle class="p" cx="${x}" cy="${y}" r="2" stroke="var(--black)" stroke-width=".3" fill="${us?'var(--green)':'white'}"/><text x="${x}" y="${y+.8}" text-anchor="middle" fill="var(--black)" font-size="2.25" font-weight="700">${code%128}</text>`
  }
  $('#actors').innerHTML=html
  const slider=$('.control input')

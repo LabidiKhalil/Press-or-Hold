@@ -6,6 +6,7 @@ Verify replay orientation, call fidelity and sample isolation.
 import base64
 import gzip
 import json
+import re
 
 import pytest
 
@@ -13,6 +14,20 @@ from src.app.adapter import load_app_data
 from src.app.document import document
 from src.app.replays import encode_frame, sample_frames
 from src.app.workspace import packed, payload
+
+
+def test_offline_ui_bundles_both_plex_weights():
+    """Fonts must travel with the document even when packets are external."""
+    html = document(external=True)
+    faces = re.findall(r"@font-face\s*\{([^}]+)\}", html)
+    assert len(faces) == 2
+    for weight in (400, 700):
+        face = next(f for f in faces if f"font-weight:{weight}" in f)
+        assert "font-family:Plex" in face
+        data = face.split("data:font/ttf;base64,", 1)[1].split(")", 1)[0]
+        font = base64.b64decode(data, validate=True)
+        assert font.startswith(b"\x00\x01\x00\x00")
+        assert "IBM Plex Sans Condensed".encode("utf-16-be") in font
 
 
 def test_replay_frames_include_decision_arrival_and_cutoff():

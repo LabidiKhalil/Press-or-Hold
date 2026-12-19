@@ -1,32 +1,107 @@
-/* Home: research intro (left) and the pressing explainer (right), one screen on desktop. Transform and opacity only. */
-.home{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:48px;align-items:center;min-height:calc(100dvh - 160px);max-width:80rem;margin:auto;padding:32px 0}
-.hero{gap:16px;max-width:34rem}
-.hero h1{font-size:36px;line-height:44px;font-weight:700;letter-spacing:-.02em}
-.hero .lead{font-size:16px;line-height:24px;color:var(--sub)}
-.hero .finding{font-size:16px;line-height:24px;font-weight:600}
-.hero .actions{gap:16px;margin-top:8px}
-.exPanel{--exEase:cubic-bezier(.4,0,.2,1);gap:12px;width:100%}
-.exPanel .between{flex-wrap:wrap;gap:8px}.exPanel .row{gap:8px}
-.ex{display:block;width:100%;height:auto;border-radius:8px;background:var(--mat)}
-.ex .lines{fill:none;stroke:var(--line);stroke-width:2}
-.ex .att circle{fill:var(--mat);stroke:var(--text);stroke-width:2}
-.ex .def{fill:var(--press)}
-.ex .ball{fill:var(--text);stroke:var(--mat);stroke-width:1.5}
-.ex .arrow{fill:none;stroke:var(--sub);stroke-width:2;stroke-dasharray:6 6}
-.ex .window{fill:none;stroke:var(--press);stroke-width:2;stroke-dasharray:4 4}
-.ex .lab{font-size:13px;font-weight:600;fill:var(--text);paint-order:stroke;stroke:var(--mat);stroke-width:5px;stroke-linejoin:round}
-.ex[data-mode=close] .hold-only,.ex[data-mode=hold] .close-only{display:none}
-.exResult{font-size:16px;font-weight:600}
-.ex.run .l1{animation:exFlash 2s var(--exEase) both}
-.ex.run .b1{--x:190px;--y:-60px;animation:exMove 1.3s var(--exEase) .2s both}
-.ex.run .window,.ex.run .l2{animation:exFade .3s var(--exEase) 1.8s both}
-.ex.run .arrow{animation:exFade .3s var(--exEase) 2.4s both}
-.ex.run[data-mode=close] .near{--x:-58px;--y:30px;animation:exMove 1.4s var(--exEase) .4s both}
-.ex.run[data-mode=hold] :is(.near,.line){--x:0px;--y:-12px;animation:exMove 1.2s var(--exEase) .4s both}
-@keyframes exFade{from{opacity:0}to{opacity:1}}
-@keyframes exFlash{0%{opacity:0}10%,70%{opacity:1}100%{opacity:0}}
-@keyframes exMove{from{transform:none}to{transform:translate(var(--x),var(--y))}}
-@media(max-width:1000px){.home{grid-template-columns:1fr;gap:32px;min-height:0;align-items:start}.hero h1{font-size:28px;line-height:36px}}
-@media(max-width:620px){.ex .lab{font-size:22px;stroke-width:7px}}
-/* Reduced motion: no movement; every animated part jumps to its last frame. */
-@media(prefers-reduced-motion:reduce){.ex.run *{animation-duration:1ms!important;animation-delay:0s!important}}
+/* The Home pitch takes the larger column beside the question and study.
+   Pressing and holding share a starting position and pass.
+   Reduced motion shows the chosen shape immediately. */
+.home {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+  gap: var(--s6) clamp(2rem, 4vw, 4rem); align-content: center;
+  min-height: calc(100dvh - 4.25rem - var(--s7)); padding-top: var(--s7);
+}
+.home .hero { align-self: end }
+.home .hero .row { margin-top: var(--s5); gap: var(--s4) }
+.home h1 { font-size: clamp(3rem, 5.2vw, 4.75rem); letter-spacing: -.055em; line-height: 1.05 }
+.home .hero p { margin-top: var(--s3); max-width: 62ch; font-size: 1.25rem; line-height: 1.4; color: var(--secondary) }
+.home h2 { font-size: var(--section); letter-spacing: -.025em }
+.home .exPanel { grid-area: 1 / 2 / 3 / 3; align-self: center; margin: 0; border-radius: var(--radius-panel); background: var(--charcoal); overflow: hidden }
+.home .exPanel .between { gap: var(--s4); padding: var(--s3) var(--inset); background: var(--black); color: var(--surface) }
+.home .exPanel [role=group] { gap: 0 }
+.home .exPanel button { background: transparent; color: var(--light); border: 0; border-radius: 0; padding: var(--s3) var(--s4); min-height: 44px }
+.home .exPanel button:hover { background: var(--charcoal); color: var(--surface) }
+.home .exPanel button[aria-pressed=true] { color: var(--green); box-shadow: inset 0 -3px currentColor }
+.home .exPanel button[data-mode=hold][aria-pressed=true] { color: var(--hold) }
+.home .exPanel button:focus-visible { outline: 3px solid var(--surface); outline-offset: -3px }
+.home .exPanel .bare { margin-left: var(--s3); border-left: 1px solid var(--secondary); font-weight: 400 }
+.home .frame { display: flex; justify-content: center; overflow: hidden }
+.home .ex { width: 100%; height: auto }
+.home .ex text {
+  fill: var(--surface); font-size: 28px; font-weight: 700; text-anchor: middle;
+  paint-order: stroke; stroke: var(--charcoal); stroke-width: 6px; stroke-linejoin: round;
+}
+.ex .arrow { stroke: var(--surface); stroke-width: 3; stroke-dasharray: 8 7; fill: none }
+.ex[data-mode=close] .hold-only, .ex[data-mode=hold] .close-only { display: none }
+.ex[data-mode=close] .defender { transform: translate(165px, -38px) }
+.ex[data-mode=hold] .line { stroke: var(--hold); opacity: 1; stroke-width: 5px }
+.ex[data-mode=hold] :is(.defender, .backLine, .line) { transform: translateY(-12px) }
+@media (prefers-reduced-motion: no-preference) {
+  .ex.run .ball { animation: exPass 1.4s ease-out both }
+  .ex.run .arrow { animation: exFade .3s ease-out 1.8s both }
+  .ex.run .defender, .ex.run[data-mode=hold] :is(.backLine, .line) { animation: exMove 1.55s ease-in-out both }
+  @keyframes exPass { from { transform: translate(156px, 91px) } }
+  @keyframes exMove { 0%, 15% { transform: none } }
+  @keyframes exFade { from { opacity: 0 } }
+}
+.home .exPanel figcaption.between { padding-block: var(--s4); gap: var(--s2); font-size: var(--body); font-weight: 700 }
+.home .exResult { width: 100% }
+.home .exKey { font-size: var(--caption); font-weight: 400; gap: var(--s4); color: var(--light) }
+.exKey span { display: flex; align-items: center; gap: var(--s2) }
+.exKey span::before { content: ""; width: .75rem; height: .75rem; border-radius: 50%; background: var(--green) }
+.exKey span:nth-child(2)::before { box-sizing: border-box; background: none; border: 2px solid var(--surface) }
+.exKey span:last-child::before { width: 1.5rem; height: 0; border-radius: 0; background: none; border-top: 2px dashed var(--surface) }
+.home .note { margin-top: var(--s2); color: var(--secondary); font-size: var(--caption) }
+.home .studyIntro { display: grid; align-content: start; gap: var(--s5); font-size: var(--body) }
+.home .studyIntro h2 { margin-bottom: var(--s2) }
+.home .studyIntro > div:first-child { padding-left: var(--s5); border-left: 5px solid var(--green) }
+@media (width > 60rem) {
+  main:has(.home) { --gutter: clamp(.75rem, 5dvh - 1.5rem, 3rem); padding-bottom: var(--gutter) }
+  .home { min-height: calc(100dvh - 4.25rem - var(--gutter)); padding-top: var(--gutter) }
+  /* Let the controls and caption take their natural height. Scale only the drawing. */
+  .home .exPanel {
+    display: grid; grid-template-rows: auto minmax(0, 1fr) auto;
+    max-height: max(28rem, 100dvh - 4.25rem - 2 * var(--gutter));
+  }
+  .home .ex { min-height: 0; max-height: 100% }
+}
+@media (width > 60rem) and (max-height: 51rem) {
+  .home .exPanel .between { padding-block: var(--s2) }
+  .home .exPanel figcaption.between { padding-block: var(--s3) }
+}
+@media (max-width: 73rem) {
+  .home { grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr); gap: var(--s5) }
+  .home .exPanel .between { padding-inline: var(--s4) }
+  .home .exPanel button { padding-inline: var(--s2) }
+  .home .ex text { font-size: 32px }
+}
+@media (width > 60rem) and (max-height: 48rem) {
+  .home { gap: var(--s4) var(--s6) }
+  .home .hero .row { margin-top: var(--s4) }
+  .home .hero p { font-size: var(--body) }
+  .home .studyIntro { gap: var(--s4); font-size: var(--button) }
+  .home .studyIntro > div:first-child { padding-left: var(--s4) }
+}
+@media (width > 60rem) and (max-height: 43rem) {
+  .home { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); row-gap: var(--s3) }
+  .home h1 { font-size: clamp(3rem, 9dvh, 4rem) }
+  .home .hero p, .home .hero .row { margin-top: var(--s2) }
+  .home .studyIntro { gap: var(--s3); line-height: 1.3 }
+  .home .studyIntro h2 { margin-bottom: var(--s1) }
+}
+@media (max-width: 60rem) {
+  .home { grid-template-columns: minmax(0, 1fr); min-height: 0; padding-top: var(--s5) }
+  .home .exPanel { grid-area: auto }
+  .home .hero p { max-width: 55ch }
+  .home .hero .row { margin-top: var(--s4) }
+}
+@media (max-width: 38rem) {
+  .home .hero p { font-size: var(--body) }
+  .home .exPanel > div.between { gap: var(--s1); padding-bottom: 0 }
+  .home .exPanel [role=group] { width: 100%; justify-content: space-between }
+  .home .exPanel button { padding-inline: var(--s1); font-size: .9375rem }
+  .home .exPanel .bare { padding-left: var(--s2); margin-left: 0 }
+  .home .ex text { font-size: 44px; stroke-width: 10px }
+  .home .hero .row { gap: var(--s2) }
+  .home .hero button.primary { padding-inline: var(--s4) }
+  .home .exKey { gap: var(--s3) }
+}
+@media (max-width: 22rem) {
+  .home .hero button svg { display: none }
+  .home .ex text { font-size: 49px }
+}

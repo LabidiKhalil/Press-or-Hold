@@ -16,7 +16,10 @@ st.set_page_config(page_title="xPress · Press or Hold", layout="wide")
 st.html("""<style>
 header[data-testid="stHeader"] { display: none }
 .stMainBlockContainer { padding: 0; max-width: none }
-iframe { display: block; width: 100%; height: 100dvh; border: 0 }
+.stMainBlockContainer [data-testid="stElementContainer"]:has(> iframe[data-testid="stIFrame"]) {
+  height: 100dvh;
+}
+iframe[data-testid="stIFrame"] { display: block; width: 100%; height: 100%; border: 0 }
 </style>""")
 
 
@@ -29,4 +32,4 @@ def render(source: str, revision: tuple) -> str:
 files = [*AGG.glob("*.*"), *AGG.glob("replays/*.gz"), *WEB.glob("*"), *PLAYBOOK.parent.glob(PLAYBOOK.name)]  # playbook edits refresh too
 revision = tuple(sorted((p.name, p.stat().st_mtime_ns) for p in files))
 source = "sample" if st.query_params.get("sample") == "1" else "auto"
-st.iframe(render(source, revision), height=800, alt="xPress football analysis workspace")
+st.iframe(render(source, revision), height="stretch", alt="xPress football analysis workspace")
