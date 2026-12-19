@@ -1,7 +1,7 @@
 """One command from raw data to coach calls. Exits non-zero if a pass rule failed.
 
 Usage:  python scripts/build_all.py --data-dir ../opendata/data
-Output: everything in data/aggregates/ and the two figures in assets/.
+Output: everything in data/aggregates/ and the overlap figure in assets/.
 """
 
 import argparse

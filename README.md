@@ -4,14 +4,14 @@
 
 A team that wants the ball back fast accepts risks that a team protecting its box would avoid. xPress compares thousands of similar A-League receptions, shows what usually happened when teams pressed or held, and turns that into a call weighted by the coach's priorities. It is a review tool for the staff room, not a live decision engine.
 
+![xPress home page: the nearest defender closes down the receiver as the pass arrives.](assets/xpress.png)
+
 ## Try it
 
 1. **Setup.** Choose Brisbane FC against Adelaide United and the **Balanced** profile.
 2. **Match plan** opens on the middle third. The call is **Press**. Across 8,135 similar receptions (4,930 pressed, 3,205 held), pressing came with 8 fewer attacks in 100 moving 10 m forward or ending in a shot (6 to 11), and 7 more back or long passes (5 to 9).
 3. **Review** replays moments from this fixture, redrawn from tracking data. The staff vote before the outcome is revealed. **Player review** follows the nearest defender to start a conversation, never to grade.
 4. **Evidence** shows the press definition, the checks and the limits.
-
-![Match plan for Brisbane FC vs Adelaide United under the Balanced profile. Middle third, all triggers: Press, 8,135 cases, balance 0.099.](assets/xpress.png)
 
 ## What changed when teams pressed?
 

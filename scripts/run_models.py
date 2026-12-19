@@ -19,7 +19,7 @@ from src.models.aipw import run_aipw  # noqa: E402
 from src.models.design import analysis_rows  # noqa: E402
 from src.models.effects import compute_effects  # noqa: E402
 from src.models.propensity import calibration_table, propensity_quality  # noqa: E402
-from src.visualization.figures import effects_figure, overlap_figure  # noqa: E402
+from src.visualization.figures import overlap_figure  # noqa: E402
 
 
 def main() -> None:
@@ -60,8 +60,7 @@ def main() -> None:
     (out / "models.json").write_text(json.dumps(report, indent=1, default=float), encoding="utf-8")
     resolve("assets").mkdir(exist_ok=True)
     overlap_figure(scores, S["models"]["trim"], resolve("assets/overlap.png"))
-    effects_figure(effects, resolve("assets/effects_by_trigger.png"))
-    print(f"Saved scores ({len(scores)} rows), effects ({effects['cell'].nunique()} cells), models.json, figures.")
+    print(f"Saved scores ({len(scores)} rows), effects ({effects['cell'].nunique()} cells), models.json, overlap figure.")
 
 
 if __name__ == "__main__":

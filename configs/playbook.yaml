@@ -1,44 +1,43 @@
 # Coaching notes per trigger. Football knowledge, NOT results from the data.
 # Read only by the app (src/app/workspace.py). Never feeds a model, a call or any number:
 # tests/test_app.py fails if a build script or pipeline module reads this file.
-# Every text below is a draft: Khalil to rewrite.
 back_pass:
-  status: "draft: Khalil to rewrite"
+  status: "Football knowledge, not data"
   name: Back pass
   football: A pass back slows their attack and often invites a press on the receiver.
   risk: If the first presser is late or alone, one pass through the press finds open space behind.
   watch: [receiver's body shape facing own goal, heavy or bouncing pass, cover on the inside pass]
   meeting_question: Who steps out on the back pass, and who covers the pass inside?
 wide_reception:
-  status: "draft: Khalil to rewrite"
+  status: "Football knowledge, not data"
   name: Wide reception
   football: The touchline acts as an extra defender, so a wide receiver has fewer options.
   risk: Pressing wide can pull our full-back out and open the channel behind them.
   watch: [first touch toward the line, support player close or far, our full-back's distance]
   meeting_question: Do we show the receiver down the line or inside, and who protects the channel?
 cb_on_ball:
-  status: "draft: Khalil to rewrite"
+  status: "Football knowledge, not data"
   name: Centre-back on the ball
   football: Closing down a centre-back can force a long ball or a pass back to the keeper.
   risk: A centre-back who beats the first presser can carry into midfield with time.
   watch: [weaker foot, keeper available, our striker's curved run to block one side]
   meeting_question: Which side do we force the centre-back to, and who presses the next pass?
 after_turnover:
-  status: "draft: Khalil to rewrite"
+  status: "Football knowledge, not data"
   name: Turnover
   football: Straight after losing the ball, the opponent is not yet organised to keep it.
   risk: If the counter-press fails, our shape is stretched and they can break quickly.
   watch: [how many of ours are near the ball, receiver facing forward, rest defence behind]
   meeting_question: How many players chase the ball after we lose it, and who holds back?
 throw_in:
-  status: "draft: Khalil to rewrite"
+  status: "Football knowledge, not data"
   name: Throw-in
   football: The thrower is out of play, so the receiver near the line can be trapped.
   risk: Marking tight near the line can leave a quick throw down the line unmarked.
   watch: [short or long throw, receiver's back to play, free player behind our press]
   meeting_question: Do we lock the short options or leave one free to press on the receiver?
 goal_kick:
-  status: "draft: Khalil to rewrite"
+  status: "Football knowledge, not data"
   name: Goal kick
   football: A short goal kick is a chance to press high; a long one is a duel in midfield.
   risk: Committing players high leaves fewer for the second ball if they go long.

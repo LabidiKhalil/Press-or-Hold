@@ -29,7 +29,7 @@ git -C ../opendata lfs pull
 
 The input directory must contain `matches.json` and `matches/`. A tiny tracking file is probably an LFS pointer. Run the LFS pull again from the data checkout. The build reprocesses tracking, the table, audit, models, checks, calls and replays. Checks can run silently for many minutes while refitting shuffled comparisons. Wait for **BUILD FINISHED**. A failed calibration or placebo check stops the build. Investigate before using any pre-existing output files.
 
-Start Streamlit again. Confirm **Study · Provisional**, open a goal kick and check that players appear. A separate turnover warning is expected. If the badge still says sample, check the last successful build and the saved files in `data/aggregates/`.
+Start Streamlit again. The **SAMPLE DATA** label should be gone. **Match plan** should open on the middle third with a **Press** call and a balance line, and **Review** should show players on the pitch. Turnovers are marked discussion only; that is expected. If you still see sample data, check the last successful build and the saved files in `data/aggregates/`.
 
 ## 3. Take a private copy to a meeting
 
