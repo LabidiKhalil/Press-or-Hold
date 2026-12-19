@@ -2,6 +2,8 @@
 
 **The pass is on its way. Does the nearest defender step out to the receiver, or do we hold and keep our shape?**
 
+**Live demo: [xpress-three-psi.vercel.app](https://xpress-three-psi.vercel.app/)**
+
 A team that wants the ball back fast accepts risks that a team protecting its box would avoid. xPress compares thousands of similar A-League receptions, shows what usually happened when teams pressed or held, and turns that into a call weighted by the coach's priorities. It is a review tool for the staff room, not a live decision engine.
 
 ![xPress home page: the nearest defender closes down the receiver as the pass arrives.](assets/xpress.png)
