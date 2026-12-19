@@ -17,7 +17,6 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest==9.2.0", "streamlit==1.68.0"]
 app = ["streamlit==1.68.0"]
-notebook = ["jupyter", "nbformat"]
 
 [tool.setuptools.package-data]
 "src.app" = ["web/*"]
