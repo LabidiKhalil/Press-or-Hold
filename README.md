@@ -4,7 +4,7 @@
 
 **Live demo: [xpress-three-psi.vercel.app](https://xpress-three-psi.vercel.app/)**
 
-A team that wants the ball back fast accepts risks that a team protecting its box would avoid. xPress compares thousands of similar A-League receptions, shows what usually happened when teams pressed or held, and turns that into a call weighted by the coach's priorities. Unlike pressing metrics that count how often or how hard a team presses, it asks what happened next. It is a review tool for the staff room, not a live decision engine.
+A team that wants the ball back fast accepts risks that a team protecting its box would avoid. xPress compares thousands of similar A-League receptions, shows what usually happened when teams pressed or held, and turns that into a call weighted by the coach's priorities. What's new: the coach's priorities decide how the evidence is weighed, xPress refuses to call situations it cannot compare fairly, and staff vote before they see the outcome.
 
 ![xPress home page: the nearest defender closes down the receiver as the pass arrives.](assets/xpress.png)
 
